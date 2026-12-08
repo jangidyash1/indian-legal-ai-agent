@@ -47,6 +47,13 @@ class TestMcpTools(unittest.TestCase):
         self.assertJsonable(out)
         self.assertEqual(out["findings"][0]["kind"], "PAN")
 
+    def test_list_of_dates(self):
+        out = mcp_tools.build_list_of_dates_and_events("On 04.05.2023, notice issued. Reply filed on 20th May 2023.")
+        self.assertJsonable(out)
+        self.assertEqual([e["display_date"] for e in out["events"]], ["04.05.2023", "20.05.2023"])
+        self.assertEqual(out["flagged"], 1)
+        self.assertIn("LIST OF DATES AND EVENTS", out["court_format"])
+
     def test_citations(self):
         out = mcp_tools.verify_case_citations("(1978) 1 SCC 248 and (2017) 10 SCC 1")
         self.assertJsonable(out)
