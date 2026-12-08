@@ -18,6 +18,8 @@ The server runs on your own computer. It does not send your text anywhere; the a
 | `calculate_limitation` | Computes the last day of a limitation period and shows every step (s. 12 exclusion, excluded time, s. 4 court closure) |
 | `scan_for_personal_data` | Flags Aadhaar, PAN, phone numbers, emails and protected-identity matters (masked) |
 | `build_list_of_dates_and_events` | Builds the List of Dates and Events for a petition from the facts, with paragraph sources and flags for uncertain dates |
+| `check_paperbook` | Checks a paperbook PDF on your computer for common registry defects (pilot: Delhi High Court, Supreme Court) |
+| `suggest_paperbook_bookmarks` / `bookmark_paperbook` | Drafts court-style bookmarks for a PDF and writes them into a new copy |
 | `verify_case_citations` | Checks SCC / AIR / INSC citations against the local verified index |
 
 Every result carries the verification status of the data it used. Entries marked `pending_lawyer_review` have not yet been checked against the official text.
@@ -29,7 +31,7 @@ Every result carries the verification status of the data it used. Entries marked
 3. Install the MCP library:
 
    ```bash
-   pip install "mcp>=1.2"
+   pip install "mcp>=1.2" pypdf
    ```
 
 4. Check that the server starts (press Ctrl+C to stop it):
@@ -55,7 +57,7 @@ Every result carries the verification status of the data it used. Entries marked
 
    On Windows, write the path with double backslashes, for example `"C:\\Users\\you\\indian-legal-ai-agent"`, and use `"py"` instead of `"python"` if that is how Python is started on your machine.
 
-6. Restart the assistant. The six tools should appear in its list of connected tools.
+6. Restart the assistant. The nine tools should appear in its list of connected tools.
 
 Any other MCP-compatible client can use the same command (`python -m src.mcp_server`, with the repository on `PYTHONPATH`).
 
