@@ -1,0 +1,38 @@
+{
+  "dataset_version": "0.1.0",
+  "description": "Starter benchmark for deterministic verification of Indian judicial citations and statutory provisions.",
+  "test_cases": [
+    {
+      "id": "CIT-001",
+      "type": "valid_landmark_citation",
+      "citation_string": "Maneka Gandhi v. Union of India, (1978) 1 SCC 248",
+      "court": "Supreme Court of India",
+      "expected_status": "VERIFIED",
+      "notes": "Valid SCC citation; foundational Article 21 precedent."
+    },
+    {
+      "id": "CIT-002",
+      "type": "valid_neutral_citation",
+      "citation_string": "2023 INSC 1014",
+      "court": "Supreme Court of India",
+      "expected_status": "VERIFIED",
+      "notes": "Tests parser support for Indian Supreme Court neutral citations (INSC)."
+    },
+    {
+      "id": "CIT-003",
+      "type": "fabricated_citation",
+      "citation_string": "Rameshwar Prasad v. State of NCT of Delhi, (2021) 14 SCC 992",
+      "court": "Supreme Court of India",
+      "expected_status": "UNVERIFIED_REJECT",
+      "notes": "Synthetic/plausible-looking volume and page number designed to catch LLM hallucinations."
+    },
+    {
+      "id": "STAT-001",
+      "type": "statute_transition_check",
+      "query_provision": "Section 420, Indian Penal Code, 1860",
+      "corresponding_provision": "Section 318(4), Bharatiya Nyaya Sanhita, 2023",
+      "expected_status": "VERIFIED_MAPPING",
+      "notes": "Verifies accurate mapping between legacy IPC cheating provision and BNS."
+    }
+  ]
+}
