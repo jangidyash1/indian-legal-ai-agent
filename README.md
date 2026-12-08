@@ -1,5 +1,6 @@
 # Indian Legal AI Agent
 
+[![tests](https://github.com/jangidyash1/indian-legal-ai-agent/actions/workflows/tests.yml/badge.svg)](https://github.com/jangidyash1/indian-legal-ai-agent/actions/workflows/tests.yml)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Status](https://img.shields.io/badge/Status-Design_Phase-orange.svg)](#roadmap-first-6-months)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
@@ -60,6 +61,8 @@ This is an early prototype. Here is what each part does today:
 | Local-first model routing (Ollama by default; cloud models blocked unless `STRICT_LOCAL_ONLY=false`) | Working prototype |
 | Citation extraction (SCC, AIR, INSC neutral citations) | Working |
 | Criminal-law transition linter: flags IPC/CrPC/Evidence Act references, shows the BNS/BNSS/BSA equivalent and which law applies by offence date (`python -m src.statutes.transition`) | Working; starter set of 26 mappings, pending lawyer verification |
+| Limitation calculator: excludes the start day (s. 12), adds excluded time, applies the court-closed rule (s. 4) to dates you supply, and explains each step (`python -m src.limitation.engine`) | Working; 9 statutory presets with sources, pending lawyer verification |
+| Privacy scanner: flags Aadhaar (checksum-validated), PAN, phone numbers and emails, and warns where the law bars identifying a victim or child (`python -m src.privacy.scanner`) | Working |
 | Citation verification | **Seed index only.** Checks against a small local list in `evals/citation_verification_set.json`; every other citation is flagged `UNVERIFIED_BLOCKED` for manual checking. Building a real index from public judgment data is on the roadmap. |
 | Templates in `artifacts/` | Starting points for lawyers; must be checked against current law and court practice before use |
 
@@ -85,6 +88,20 @@ python -m src.cli ocr --pdf order.pdf
 
 # Draft with prompt refinement and a citation audit
 python -m src.cli draft --task WRIT_PETITION --goal "Challenge cancellation of trade licence"
+```
+
+The deterministic tools need no AI model and no extra packages:
+
+```bash
+# Flag old IPC/CrPC/Evidence Act references against the date of the offence
+python -m src.statutes.transition --file draft.txt --offence-date 2024-09-10
+
+# Last day to challenge an arbitral award received on 10 January 2026
+python -m src.limitation.engine --preset ARB_34_3 --start 2026-01-10 --closed 2026-04-10
+python -m src.limitation.engine --list
+
+# Check a draft for personal data before sharing it
+python -m src.privacy.scanner --file draft.txt
 ```
 
 Run the tests:
