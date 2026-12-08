@@ -1,0 +1,89 @@
+{
+  "dataset_version": "0.1.0",
+  "description": "Frequently used limitation periods and statutory time limits in Indian practice. Starter set.",
+  "verification_note": "Every entry starts as 'pending_lawyer_review' and is marked 'verified' only after a qualified lawyer has checked it against the official text on India Code (https://www.indiacode.nic.in) or the relevant rules. Always check for amendments, special statutes and case law on the starting point.",
+  "periods": [
+    {
+      "id": "LIM_ART_113",
+      "description": "Suit for which no period of limitation is provided elsewhere in the Schedule",
+      "source": "Limitation Act, 1963, Schedule, Article 113",
+      "period": {"years": 3},
+      "starts_from": "When the right to sue accrues",
+      "condonable_extension": null,
+      "verification_status": "pending_lawyer_review"
+    },
+    {
+      "id": "LIM_ART_137",
+      "description": "Any other application for which no period of limitation is provided elsewhere",
+      "source": "Limitation Act, 1963, Schedule, Article 137",
+      "period": {"years": 3},
+      "starts_from": "When the right to apply accrues",
+      "condonable_extension": null,
+      "verification_status": "pending_lawyer_review"
+    },
+    {
+      "id": "LIM_ART_116A",
+      "description": "Appeal under the Code of Civil Procedure, 1908 to a High Court",
+      "source": "Limitation Act, 1963, Schedule, Article 116(a)",
+      "period": {"days": 90},
+      "starts_from": "Date of the decree or order",
+      "condonable_extension": "Delay may be condoned on sufficient cause (s. 5, Limitation Act)",
+      "verification_status": "pending_lawyer_review"
+    },
+    {
+      "id": "LIM_ART_116B",
+      "description": "Appeal under the Code of Civil Procedure, 1908 to any other court",
+      "source": "Limitation Act, 1963, Schedule, Article 116(b)",
+      "period": {"days": 30},
+      "starts_from": "Date of the decree or order",
+      "condonable_extension": "Delay may be condoned on sufficient cause (s. 5, Limitation Act)",
+      "verification_status": "pending_lawyer_review"
+    },
+    {
+      "id": "ARB_34_3",
+      "description": "Application to set aside an arbitral award",
+      "source": "Arbitration and Conciliation Act, 1996, s. 34(3) and proviso",
+      "period": {"months": 3},
+      "starts_from": "Date on which the party received the arbitral award (or disposal of a s. 33 request)",
+      "condonable_extension": "Further 30 days on sufficient cause, but not thereafter",
+      "extension": {"days": 30},
+      "verification_status": "pending_lawyer_review"
+    },
+    {
+      "id": "COMM_13_1A",
+      "description": "Appeal against a judgment or order of a Commercial Court / Commercial Division",
+      "source": "Commercial Courts Act, 2015, s. 13(1A)",
+      "period": {"days": 60},
+      "starts_from": "Date of the judgment or order",
+      "condonable_extension": "Check current case law on condonation",
+      "verification_status": "pending_lawyer_review"
+    },
+    {
+      "id": "NI_138_NOTICE",
+      "description": "Demand notice after dishonour of a cheque",
+      "source": "Negotiable Instruments Act, 1881, s. 138, proviso (b)",
+      "period": {"days": 30},
+      "starts_from": "Receipt of information from the bank regarding the return of the cheque as unpaid",
+      "condonable_extension": null,
+      "verification_status": "pending_lawyer_review"
+    },
+    {
+      "id": "NI_142_COMPLAINT",
+      "description": "Complaint for dishonour of a cheque",
+      "source": "Negotiable Instruments Act, 1881, s. 142(1)(b)",
+      "period": {"months": 1},
+      "starts_from": "Date the cause of action arises under proviso (c) to s. 138 (expiry of 15 days from receipt of the demand notice without payment)",
+      "condonable_extension": "Court may take cognizance after the period on sufficient cause (proviso to s. 142(1)(b))",
+      "verification_status": "pending_lawyer_review"
+    },
+    {
+      "id": "SC_SLP_CIVIL",
+      "description": "Petition for special leave to appeal to the Supreme Court against a High Court judgment",
+      "source": "Supreme Court Rules, 2013, Order XXII, Rule 2(1)",
+      "period": {"days": 90},
+      "starts_from": "Date of the judgment or order sought to be appealed",
+      "condonable_extension": "Delay may be condoned on sufficient cause",
+      "verification_status": "pending_lawyer_review"
+    }
+  ]
+}
