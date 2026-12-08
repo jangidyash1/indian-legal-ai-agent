@@ -5,7 +5,7 @@
 ## 1. Forum & Maintainability Check
 - [ ] **Concurrent Jurisdiction:** Confirm whether filing before the **Court of Session** first or directly before the **High Court** (with specific averment explaining exceptional circumstances if approaching the High Court directly).
 - [ ] **Statutory Bar Verification:** Check whether the FIR invokes special statutes barring anticipatory bail (e.g., **SC/ST (Prevention of Atrocities) Act, 1989** Section 18/18A, **UAPA**, or specific State enactments).
-- [ ] **Offence Classification:** Verify exact sections under **BNS, 2023** (note: if the alleged offence occurred prior to **01.07.2024**, verify applicability of IPC vs. BNSS procedural provisions).
+- [ ] **Offence Classification & Transition:** Verify the exact offence sections. If the alleged offence was committed before **01.07.2024**, the offence remains under the **IPC, 1860** (not the BNS). Whether the CrPC or the BNSS governs procedure depends on whether proceedings were pending on that date (see the savings provision in **Section 531 BNSS**); check current case law on this point.
 
 ## 2. Essential Annexures & Pleadings
 - [ ] **Copy of FIR / Complaint** (with true English translation if registered in Hindi or a regional language).
@@ -18,3 +18,7 @@
 - [ ] **Willingness to Join Investigation:** Undertaking to appear before the IO as and when directed and not tamper with evidence/witnesses.
 - [ ] **Roots in Society:** Proof of permanent residence, employment/profession, and absence of flight risk.
 - [ ] **Parity:** Copy of bail orders granted to co-accused on similar or graver footing, if applicable.
+
+---
+
+*This checklist is a starting point. Verify against the current text of the BNSS, any applicable special statute, and recent case law before filing.*
