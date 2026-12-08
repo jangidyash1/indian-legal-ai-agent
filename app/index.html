@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Indian Legal AI Agent – Draft Checker &amp; Deadline Calculator</title>
-<meta name="description" content="Free, open-source tools for Indian lawyers: flag old IPC/CrPC/Evidence Act references, check drafts for personal data, and calculate limitation deadlines. Runs in your browser.">
+<title>Indian Legal AI Agent – List of Dates, Draft Checker &amp; Deadline Calculator</title>
+<meta name="description" content="Free, open-source tools for Indian lawyers: build a List of Dates, flag old IPC/CrPC/Evidence Act references, check drafts for personal data, and calculate limitation deadlines. Runs in your browser.">
 <style>
   :root {
     --ink: #1c1f24; --muted: #5b6270; --line: #dde1e7; --bg: #f7f7f5; --card: #ffffff;
@@ -46,16 +46,25 @@
   .empty { color: var(--muted); font-style: italic; }
   footer { font-size: .85rem; color: var(--muted); padding-bottom: 40px; }
   footer p { margin: 6px 0; }
+  table.lod { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: .95rem; }
+  table.lod th, table.lod td { border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; text-align: left; }
+  table.lod th { background: #f1f3f6; font-weight: 600; }
+  table.lod td.date { white-space: nowrap; font-weight: 600; }
+  table.lod tr.flagged td { background: var(--check-bg); }
+  .flagnote { display: block; color: var(--check); font-size: .85rem; margin-top: 4px; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 4px 0 6px; }
+  button.secondary { background: #fff; color: var(--accent); border: 1px solid var(--accent); border-radius: 8px; padding: 8px 14px; font: inherit; font-weight: 600; cursor: pointer; }
   [hidden] { display: none !important; }
 </style>
 </head>
 <body>
 <header>
   <h1>Indian Legal AI Agent</h1>
-  <p class="lead">Free, open-source checks for Indian legal drafts. Everything runs inside your browser: your text is never uploaded.</p>
+  <p class="lead">Free, open-source tools for Indian legal drafts. Everything runs inside your browser: your text is never uploaded.</p>
   <p class="status" id="status" role="status">Loading the tools (first visit downloads about 10 MB; later visits are faster)…</p>
   <nav class="tabs" role="tablist">
     <button role="tab" aria-selected="true" aria-controls="panel-draft" id="tab-draft">Check a draft</button>
+    <button role="tab" aria-selected="false" aria-controls="panel-dates" id="tab-dates">List of Dates</button>
     <button role="tab" aria-selected="false" aria-controls="panel-deadline" id="tab-deadline">Deadline calculator</button>
   </nav>
 </header>
@@ -77,6 +86,18 @@
       <button class="link" id="sample" type="button" style="margin-left:14px">Use a sample</button>
     </div>
     <div class="card results" id="check-results" hidden></div>
+  </section>
+
+  <section id="panel-dates" role="tabpanel" aria-labelledby="tab-dates" hidden>
+    <div class="card">
+      <h2>List of Dates and Events</h2>
+      <p class="meta">Paste the facts of the matter. Every date is picked up as written (15.03.2018, 20th May 2023, September 12, 2023, "August 2023"), put in order, and linked to its paragraph. Nothing is invented; uncertain dates are flagged.</p>
+      <label for="facts">Facts of the matter <span class="hint">(numbered or plain paragraphs)</span></label>
+      <textarea id="facts" placeholder="1. The Petitioner was appointed by order dated 15.03.2018.&#10;&#10;2. On 04.05.2023, a show cause notice was issued..."></textarea>
+      <button class="primary" id="run-dates" disabled>Build List of Dates</button>
+      <button class="link" id="sample-dates" type="button" style="margin-left:14px">Use a sample</button>
+    </div>
+    <div class="card results" id="dates-results" hidden></div>
   </section>
 
   <section id="panel-deadline" role="tabpanel" aria-labelledby="tab-deadline" hidden>
@@ -114,6 +135,7 @@ const FILES = [
   "src/statutes/transition.py",
   "src/limitation/engine.py",
   "src/privacy/scanner.py",
+  "src/chronology/builder.py",
   "data/statute_transitions.json",
   "data/limitation_periods.json",
 ];
@@ -125,6 +147,15 @@ from datetime import date, timedelta
 from src.statutes.transition import lint
 from src.privacy.scanner import scan
 from src.limitation.engine import Period, compute_deadline, compute_from_preset, load_presets
+from src.chronology.builder import build_list_of_dates, to_court_text, to_markdown
+
+def run_dates(text):
+    events = build_list_of_dates(text)
+    return json.dumps({
+        "events": [asdict(e) for e in events],
+        "court": to_court_text(events) if events else "",
+        "markdown": to_markdown(events) if events else "",
+    })
 
 def run_check(text, offence_date):
     d = date.fromisoformat(offence_date) if offence_date else None
@@ -173,6 +204,7 @@ async function boot() {
     py.FS.mkdirTree("/repo/src/statutes");
     py.FS.mkdirTree("/repo/src/limitation");
     py.FS.mkdirTree("/repo/src/privacy");
+    py.FS.mkdirTree("/repo/src/chronology");
     py.FS.mkdirTree("/repo/data");
     for (const f of FILES) {
       const res = await fetch("../" + f, { cache: "no-cache" });
@@ -186,6 +218,7 @@ async function boot() {
     sel.dataset.presets = JSON.stringify(presets);
     $("run-check").disabled = false;
     $("run-deadline").disabled = false;
+    $("run-dates").disabled = false;
     $("status").textContent = "Ready. Your text stays on this device.";
   } catch (e) {
     $("status").textContent = "The tools could not load (" + e.message + "). Check your connection and reload the page.";
@@ -240,6 +273,61 @@ function renderDeadline(r) {
   box.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+function renderDates(data) {
+  const box = $("dates-results");
+  box.replaceChildren();
+  box.appendChild(el("h2", {}, "List of Dates and Events"));
+  if (!data.events.length) {
+    box.appendChild(el("p", { class: "empty" }, "No dates found in the text."));
+    box.hidden = false;
+    return;
+  }
+  const flagged = data.events.filter(e => e.flags.length).length;
+  box.appendChild(el("p", { class: "meta" }, `${data.events.length} entries` + (flagged ? ` · ${flagged} to check (highlighted)` : "")));
+  const actions = el("div", { class: "actions" });
+  const copy = (label, text) => {
+    const b = el("button", { class: "secondary", type: "button" }, label);
+    b.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(text); b.textContent = "Copied"; }
+      catch { b.textContent = "Copy failed: select the table instead"; }
+      setTimeout(() => (b.textContent = label), 1800);
+    });
+    return b;
+  };
+  actions.appendChild(copy("Copy for the petition", data.court));
+  actions.appendChild(copy("Copy as Markdown table", data.markdown));
+  box.appendChild(actions);
+  const table = el("table", { class: "lod" });
+  const head = el("tr");
+  for (const h of ["Date", "Particulars", "Source"]) head.appendChild(el("th", {}, h));
+  table.appendChild(head);
+  for (const e of data.events) {
+    const tr = el("tr", e.flags.length ? { class: "flagged" } : {});
+    tr.appendChild(el("td", { class: "date" }, e.display_date));
+    const td = el("td", {}, e.event);
+    for (const f of e.flags) td.appendChild(el("span", { class: "flagnote" }, "Check: " + f));
+    tr.appendChild(td);
+    tr.appendChild(el("td", {}, e.source));
+    table.appendChild(tr);
+  }
+  box.appendChild(table);
+  box.appendChild(el("p", { class: "meta" }, "Draft aid: check every date and event against the record and add annexure references before filing."));
+  box.hidden = false;
+  box.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+$("run-dates").addEventListener("click", () => {
+  try { renderDates(JSON.parse(py.globals.get("run_dates")($("facts").value))); }
+  catch (e) { alertBox("dates-results", e); }
+});
+
+$("sample-dates").addEventListener("click", () => {
+  $("facts").value = "1. The Petitioner was appointed as Assistant Engineer by order dated 15.03.2018.\n\n" +
+    "2. On 04.05.2023, the Petitioner was served with a show cause notice. The Petitioner submitted a detailed reply on 20th May 2023.\n\n" +
+    "3. In August 2023, an inquiry officer was appointed. The inquiry report was submitted on September 12, 2023 without giving the Petitioner a hearing.\n\n" +
+    "4. By the impugned order dated 10.01.2024, the Petitioner was dismissed from service.";
+});
+
 const ISO = /\d{4}-\d{2}-\d{2}/g;
 
 $("run-check").addEventListener("click", () => {
@@ -282,9 +370,10 @@ $("sample").addEventListener("click", () => {
   $("offence-date").value = "2024-09-10";
 });
 
-for (const [tab, panel] of [["tab-draft", "panel-draft"], ["tab-deadline", "panel-deadline"]]) {
+const TABS = [["tab-draft", "panel-draft"], ["tab-dates", "panel-dates"], ["tab-deadline", "panel-deadline"]];
+for (const [tab, panel] of TABS) {
   $(tab).addEventListener("click", () => {
-    for (const [t, p] of [["tab-draft", "panel-draft"], ["tab-deadline", "panel-deadline"]]) {
+    for (const [t, p] of TABS) {
       $(t).setAttribute("aria-selected", String(t === tab));
       $(p).hidden = p !== panel;
     }
