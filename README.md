@@ -59,6 +59,7 @@ This is an early prototype. Here is what each part does today:
 | Local OCR for English/Hindi PDFs (PyMuPDF + Tesseract) | Working prototype |
 | Local-first model routing (Ollama by default; cloud models blocked unless `STRICT_LOCAL_ONLY=false`) | Working prototype |
 | Citation extraction (SCC, AIR, INSC neutral citations) | Working |
+| Criminal-law transition linter: flags IPC/CrPC/Evidence Act references, shows the BNS/BNSS/BSA equivalent and which law applies by offence date (`python -m src.statutes.transition`) | Working; starter set of 26 mappings, pending lawyer verification |
 | Citation verification | **Seed index only.** Checks against a small local list in `evals/citation_verification_set.json`; every other citation is flagged `UNVERIFIED_BLOCKED` for manual checking. Building a real index from public judgment data is on the roadmap. |
 | Templates in `artifacts/` | Starting points for lawyers; must be checked against current law and court practice before use |
 
@@ -95,6 +96,8 @@ python -m unittest discover tests
 ---
 
 ## Roadmap (First 6 Months)
+
+The full gap analysis and target architecture are in [docs/VISION.md](docs/VISION.md).
 
 - [ ] Define scope, architecture and evaluation criteria
 - [ ] Build a test set of real (anonymised) Indian litigation tasks
