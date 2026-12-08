@@ -20,12 +20,12 @@ This document sets out the gaps commonly found in legal AI tools used in India a
 | 3 | Bad law: relying on judgments that were overruled, reversed or stayed | Treatment tracking (followed / distinguished / overruled) attached to each citation in the index | Planned |
 | 4 | Stale statutes: amendments, notifications and state amendments missed | Statute store with "as on date" versions and a regulatory change monitor | Partial (monitor prototype) |
 | 5 | Generic drafting that ignores court-specific formats and registry defects | Court profiles (format, filing sequence, common defects) per High Court and the Supreme Court, contributed and verified by practitioners | Templates started |
-| 6 | Limitation and deadlines computed by the model rather than by rules | Deterministic limitation and deadline engine (Limitation Act, 1963; Arbitration Act timelines; court vacations) with tests | Planned |
+| 6 | Limitation and deadlines computed by the model rather than by rules | Deterministic limitation and deadline engine (Limitation Act, 1963; Arbitration Act timelines; court vacations) with tests | **First version built** |
 | 7 | Weak Hindi and regional-language support, and mixed-script court records | Local OCR for English and Hindi now; bilingual glossary and drafting next | Partial |
 | 8 | Client confidentiality: documents sent to third-party clouds | Local models by default; cloud use blocked unless the user switches it on; matter-level isolation | Prototype |
 | 9 | No way to tell where an answer came from | Provenance on every output (document, page, paragraph, statute section) and an audit log | Partial (audit logger) |
 | 10 | Closed benchmarks: no one can test the claims | Open evaluation sets of anonymised Indian legal tasks, published with results | Started |
-| 11 | Prohibited or unsafe outputs (identifying sexual-offence victims or juveniles, sealed material) | Redaction checks before any output is saved or shared | Planned |
+| 11 | Prohibited or unsafe outputs (identifying sexual-offence victims or juveniles, sealed material) | Privacy scanner run before any output is saved or shared | **First version built** |
 | 12 | Cost: tools priced for large firms only | Open source, runs on a laptop with free local models | Built in |
 
 ## Architecture (target)
@@ -46,7 +46,7 @@ User task ──► Task router ──► Deterministic engines ─────�
 
 1. Transition linter (old → new criminal laws) — first version in `src/statutes/`.
 2. Real citation index built from official Supreme Court judgment data, with treatment tracking.
-3. Limitation and deadline engine with test cases.
+3. Limitation and deadline engine with test cases — first version in `src/limitation/`.
 4. Court profiles for the Supreme Court, Delhi High Court and Rajasthan High Court.
 5. Open benchmark of anonymised tasks and published results.
 
