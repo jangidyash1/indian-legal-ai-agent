@@ -5,6 +5,7 @@ This project includes an MCP server. MCP (Model Context Protocol) is an open sta
 - "Check this FIR for old IPC sections. The offence was on 15 August 2024." *(then paste the text)*
 - "An arbitral award was received on 10 January 2026. When is the last day to challenge it under section 34? The court is closed on 10 April."
 - "Before I send this draft, does it contain any personal data?"
+- "Prepare the List of Dates for this writ petition." *(then paste the facts)*
 
 The server runs on your own computer. It does not send your text anywhere; the assistant you connect it to follows its own privacy terms.
 
@@ -16,6 +17,7 @@ The server runs on your own computer. It does not send your text anywhere; the a
 | `list_limitation_presets` | Lists the built-in limitation periods with their statutory source |
 | `calculate_limitation` | Computes the last day of a limitation period and shows every step (s. 12 exclusion, excluded time, s. 4 court closure) |
 | `scan_for_personal_data` | Flags Aadhaar, PAN, phone numbers, emails and protected-identity matters (masked) |
+| `build_list_of_dates_and_events` | Builds the List of Dates and Events for a petition from the facts, with paragraph sources and flags for uncertain dates |
 | `verify_case_citations` | Checks SCC / AIR / INSC citations against the local verified index |
 
 Every result carries the verification status of the data it used. Entries marked `pending_lawyer_review` have not yet been checked against the official text.
@@ -53,7 +55,7 @@ Every result carries the verification status of the data it used. Entries marked
 
    On Windows, write the path with double backslashes, for example `"C:\\Users\\you\\indian-legal-ai-agent"`, and use `"py"` instead of `"python"` if that is how Python is started on your machine.
 
-6. Restart the assistant. The five tools should appear in its list of connected tools.
+6. Restart the assistant. The six tools should appear in its list of connected tools.
 
 Any other MCP-compatible client can use the same command (`python -m src.mcp_server`, with the repository on `PYTHONPATH`).
 
