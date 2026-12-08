@@ -27,3 +27,10 @@ To build a comprehensive, auditable research and citation verification engine wi
 | **CCI** | [cci.gov.in](https://www.cci.gov.in) | Combination Orders, Section 26(1) / 26(2) Antitrust Orders |
 | **IBBI** | [ibbi.gov.in](https://www.ibbi.gov.in) | Disciplinary Committee Orders, Insolvency Regulations |
 | **MCA** | [mca.gov.in](https://www.mca.gov.in) | Rules, Notifications, General Circulars |
+
+## Legal Notes on Using These Sources
+
+- **Judgments and orders:** reproduction of court judgments and orders is permitted by Section 52(1)(q)(iv) of the Copyright Act, 1957, unless the court has prohibited it. Use the official court copy, not a law report's edited version.
+- **Law reports and databases:** headnotes, summaries and copy-edited text in SCC, AIR, SCC Online, Manupatra and similar services are not used. Citations are references only.
+- **Terms of use:** each portal's terms of use and robots.txt are followed. The project does not bypass CAPTCHAs, logins or rate limits.
+- **Open datasets:** check and record the licence of any open dataset (for example, judgment datasets on public cloud registries) before using it.
