@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "indian-legal-ai-agent"
+version = "0.1.0"
+description = "Open-source, local-first tools for Indian legal practice: criminal-law transition checks, limitation deadlines, privacy scanning and citation verification."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Yash Jangid" }]
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+ocr = ["pymupdf>=1.24.0", "pytesseract>=0.3.10", "pillow>=10.3.0"]
+llm = ["litellm>=1.40.0"]
+
+[project.urls]
+Homepage = "https://jangidyash1.github.io/indian-legal-ai-agent/app/"
+Source = "https://github.com/jangidyash1/indian-legal-ai-agent"
+
+[tool.setuptools.packages.find]
+include = ["src*"]
