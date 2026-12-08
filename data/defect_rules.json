@@ -1,0 +1,46 @@
+{
+  "dataset_version": "0.1.0",
+  "status": "pilot",
+  "description": "Registry defect checks for e-filed paperbooks. Pilot for the Delhi High Court and the Supreme Court of India.",
+  "verification_note": "Rules marked 'from_defect_memo' reproduce, in general terms, defects actually raised by the Delhi High Court registry on an e-filed writ petition in December 2026 (no case details are stored). Other rules are marked 'pending_lawyer_review' until checked against the current rules and practice directions of the court. Registries change their requirements; always check the latest practice directions.",
+  "rules": [
+    {"id": "SEARCHABLE", "courts": ["DHC", "SCI"], "check": "searchable", "title": "Every page is text-searchable (OCR)", "basis": "E-filing requires searchable PDFs; scanned pages without a text layer are commonly objected to.", "status": "pending_lawyer_review"},
+    {"id": "BOOKMARKS_PRESENT", "courts": ["DHC", "SCI"], "check": "bookmarks_present", "title": "The PDF has bookmarks for each document", "basis": "Registry defect memo, Delhi High Court, Dec 2026.", "status": "from_defect_memo"},
+    {"id": "BOOKMARKS_OPEN_RIGHT_PAGE", "courts": ["DHC", "SCI"], "check": "bookmarks_order", "title": "Bookmarks open the right pages, in paperbook order", "basis": "Registry defect memo, Delhi High Court, Dec 2026: bookmarks did not open the right pages.", "status": "from_defect_memo"},
+    {"id": "BOOKMARK_PAGE_NUMBERS", "courts": ["DHC"], "check": "bookmark_page_numbers", "title": "Every bookmark states its page numbers", "basis": "Registry defect memo, Delhi High Court, Dec 2026.", "status": "from_defect_memo"},
+    {"id": "PRAYER_BOOKMARK", "courts": ["DHC"], "check": "prayer_bookmark", "title": "The Prayer has its own bookmark", "basis": "Registry defect memo, Delhi High Court, Dec 2026.", "status": "from_defect_memo"},
+    {"id": "NO_COLLY", "courts": ["DHC"], "check": "no_colly", "title": "No 'Colly' in the index, petition or bookmarks; describe each document instead", "basis": "Registry defect memo, Delhi High Court, Dec 2026.", "status": "from_defect_memo"},
+    {"id": "PD201_INDEX", "courts": ["DHC"], "check": "pd201_index", "title": "Opening index in the prescribed form with notes (i)-(ix)", "basis": "Practice Direction 201/Rules/DHC dated 15.09.2026; registry defect memo, Dec 2026.", "status": "from_defect_memo"},
+    {"id": "PROVISION_OF_LAW", "courts": ["DHC"], "check": "provision_of_law", "title": "Petition heading and application titles name the provision of law", "basis": "Registry defect memo, Delhi High Court, Dec 2026: 'elaborate the provision of law'.", "status": "from_defect_memo"},
+    {"id": "PLACEHOLDERS", "courts": ["DHC", "SCI"], "check": "placeholders", "title": "No blanks or placeholders left (pp. __, [●], XXX)", "basis": "Incomplete page references and blanks are returned as defects.", "status": "pending_lawyer_review"},
+    {"id": "ANNEXURE_SEQUENCE", "courts": ["DHC", "SCI"], "check": "annexure_sequence", "title": "Annexures numbered in sequence with no gaps or repeats", "basis": "General filing practice.", "status": "pending_lawyer_review"},
+    {"id": "AFFIDAVITS", "courts": ["DHC", "SCI"], "check": "affidavits", "title": "An affidavit supports the petition and each application", "basis": "General filing practice.", "status": "pending_lawyer_review"},
+    {"id": "VAKALATNAMA", "courts": ["DHC", "SCI"], "check": "vakalatnama", "title": "Vakalatnama present, with counsel's enrolment number", "basis": "Registry defect memo, Delhi High Court, Dec 2026: counsel's identifying signature and details below the client's.", "status": "from_defect_memo"},
+    {"id": "IMPLEAD_BY_DESIGNATION", "courts": ["DHC"], "check": "implead_by_name", "title": "Officials impleaded by designation, or the reason for naming them explained", "basis": "Registry defect memo, Delhi High Court, Dec 2026.", "status": "from_defect_memo"},
+    {"id": "URGENT_UNDERTAKING", "courts": ["DHC"], "check": "urgent_undertaking", "title": "Urgent application carries the undertaking to intimate the listing date to the nominated counsel", "basis": "Delhi High Court listing practice; registry defect memo, Dec 2026.", "status": "from_defect_memo"},
+    {"id": "NOTICE_OF_MOTION", "courts": ["DHC"], "check": "notice_of_motion", "title": "Notice of Motion / proof of advance service on the respondents' (nominated) counsel", "basis": "Registry defect memo, Delhi High Court, Dec 2026.", "status": "from_defect_memo"},
+    {"id": "SCI_LISTING_PROFORMA", "courts": ["SCI"], "check": "sci_listing_proforma", "title": "Listing proforma at the front of the paperbook", "basis": "Supreme Court Rules, 2013 and registry practice.", "status": "pending_lawyer_review"},
+    {"id": "SCI_SYNOPSIS", "courts": ["SCI"], "check": "sci_synopsis", "title": "Synopsis and List of Dates", "basis": "Supreme Court Rules, 2013 and registry practice.", "status": "pending_lawyer_review"},
+    {"id": "SCI_CERTIFICATE", "courts": ["SCI"], "check": "sci_certificate", "title": "Certificate that the petition is confined to the pleadings and documents before the court below", "basis": "Supreme Court Rules, 2013 and registry practice.", "status": "pending_lawyer_review"},
+    {"id": "SCI_IMPUGNED_ORDER", "courts": ["SCI"], "check": "sci_impugned", "title": "Copy of the impugned judgment or order included", "basis": "Supreme Court Rules, 2013 and registry practice.", "status": "pending_lawyer_review"},
+    {"id": "SCI_AOR", "courts": ["SCI"], "check": "sci_aor", "title": "Filed by an Advocate-on-Record, with memo of appearance", "basis": "Supreme Court Rules, 2013.", "status": "pending_lawyer_review"}
+  ],
+  "manual_checklist": {
+    "DHC": [
+      "Use the case category exactly as selected on the e-filing dashboard, and write it in the vakalatnama.",
+      "Counsel's identifying signature, name and enrolment number below the client's signature on the vakalatnama; welfare stamp affixed.",
+      "Serve the respondents' nominated or standing counsel at the designated service email in the court's current nominated-counsel list, and update the Notice of Motion.",
+      "If the text of the petition changes after verification, re-swear the affidavits; make sure the place of verification matches where they were sworn.",
+      "After any change, serve the corrected set again and file an affidavit of service.",
+      "Matters filed after the cut-off time are not listed automatically; mention for listing if urgent.",
+      "Build the bookmarks last, on the final paginated PDF, and click-test every one."
+    ],
+    "SCI": [
+      "Check the limitation period and file an application for condonation of delay if needed.",
+      "Court fee as per the current schedule.",
+      "Certified copy of the impugned order, or an application for exemption from filing it.",
+      "Memo of appearance and vakalatnama by the Advocate-on-Record.",
+      "Build the bookmarks last, on the final paginated PDF, and click-test every one."
+    ]
+  }
+}
