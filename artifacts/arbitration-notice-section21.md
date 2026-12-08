@@ -1,7 +1,7 @@
 # Notice Invoking Arbitration under Section 21 of the Arbitration & Conciliation Act, 1996
 
 **Date:** `[DD.MM.YYYY]`  
-**Mode of Service:** Speed Post AD / Registered Email (`[respondent-email@domain.com]`)
+**Mode of Service:** Speed Post AD / Registered Email (`[respondent-email@example.com]`)
 
 **To,**  
 `[Name of Respondent / Company]`  
