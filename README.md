@@ -2,11 +2,13 @@
 
 [![tests](https://github.com/jangidyash1/indian-legal-ai-agent/actions/workflows/tests.yml/badge.svg)](https://github.com/jangidyash1/indian-legal-ai-agent/actions/workflows/tests.yml)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![Status](https://img.shields.io/badge/Status-Design_Phase-orange.svg)](#roadmap-first-6-months)
+[![Status](https://img.shields.io/badge/Status-Early_Prototype-orange.svg)](#roadmap-first-6-months)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 [![Domain](https://img.shields.io/badge/Domain-Indian_Law-indigo.svg)](#what-this-project-aims-to-build)
 
 An open-source AI agent built for the way law is actually practised in India.
+
+**▶ Try it in your browser, no installation: [jangidyash1.github.io/indian-legal-ai-agent/app](https://jangidyash1.github.io/indian-legal-ai-agent/app/)**: check a draft for old IPC/CrPC references and personal data, or calculate a limitation deadline. Your text never leaves your device.
 
 > **Status: early stage / design phase.** This repository is being set up in public from day one. Contributions, ideas and issues from lawyers, law students and developers are welcome.
 
@@ -64,6 +66,8 @@ This is an early prototype. Here is what each part does today:
 | Limitation calculator: excludes the start day (s. 12), adds excluded time, applies the court-closed rule (s. 4) to dates you supply, and explains each step (`python -m src.limitation.engine`) | Working; 9 statutory presets with sources, pending lawyer verification |
 | Privacy scanner: flags Aadhaar (checksum-validated), PAN, phone numbers and emails, and warns where the law bars identifying a victim or child (`python -m src.privacy.scanner`) | Working |
 | Citation verification | **Seed index only.** Checks against a small local list in `evals/citation_verification_set.json`; every other citation is flagged `UNVERIFIED_BLOCKED` for manual checking. Building a real index from public judgment data is on the roadmap. |
+| Web app (`app/`): runs the three tools above in the browser using the same Python code | Working |
+| Experimental modules (matter vault, OCR, model routing, prompt refiner, monitors and others; see [src/README.md](src/README.md)) | **Untested scaffolding**; not yet covered by tests |
 | Templates in `artifacts/` | Starting points for lawyers; must be checked against current law and court practice before use |
 
 ---
@@ -115,6 +119,8 @@ python -m unittest discover tests
 ## Roadmap (First 6 Months)
 
 The full gap analysis and target architecture are in [docs/VISION.md](docs/VISION.md).
+
+Lawyers can help verify the legal data using the checklist in [docs/VERIFY.md](docs/VERIFY.md).
 
 - [ ] Define scope, architecture and evaluation criteria
 - [ ] Build a test set of real (anonymised) Indian litigation tasks
