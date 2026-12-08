@@ -16,6 +16,7 @@ dependencies = []
 ocr = ["pymupdf>=1.24.0", "pytesseract>=0.3.10", "pillow>=10.3.0"]
 llm = ["litellm>=1.40.0"]
 mcp = ["mcp>=1.2"]
+filing = ["pypdf>=4.0", "ocrmypdf>=15"]
 
 [project.scripts]
 indian-legal-mcp = "src.mcp_server:main"

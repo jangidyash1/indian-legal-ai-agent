@@ -8,7 +8,7 @@
 
 An open-source AI agent built for the way law is actually practised in India.
 
-**▶ Try it in your browser, no installation: [jangidyash1.github.io/indian-legal-ai-agent/app](https://jangidyash1.github.io/indian-legal-ai-agent/app/)**: build a List of Dates from the facts, check a draft for old IPC/CrPC references and personal data, or calculate a limitation deadline. Your text never leaves your device.
+**▶ Try it in your browser, no installation: [jangidyash1.github.io/indian-legal-ai-agent/app](https://jangidyash1.github.io/indian-legal-ai-agent/app/)**: check a paperbook PDF for registry defects and add court-style bookmarks, build a List of Dates from the facts, check a draft for old IPC/CrPC references and personal data, or calculate a limitation deadline. Your text never leaves your device.
 
 **Use it inside your AI assistant:** connect the project's [MCP server](docs/MCP.md) and ask Claude (or any MCP-compatible assistant) to check a draft or compute a deadline using these tested tools.
 
@@ -61,7 +61,8 @@ This is an early prototype. Here is what each part does today:
 | Component | Status |
 | :--- | :--- |
 | List of Dates generator: turns the facts of a matter into the List of Dates and Events for a petition, with paragraph sources and checks on ambiguous dates (`python -m src.cli dates`) | Working |
-| Command line (`dates`, `check`, `deadline`, `privacy`, `matter`; experimental `ocr`, `draft`) | Working |
+| **Filing check** (pilot: Delhi High Court, Supreme Court): finds pages that need OCR and makes a searchable copy, drafts court-style bookmarks with page ranges, and checks the paperbook for common registry defects (`python -m src.cli prepare`; guide in [docs/FILING.md](docs/FILING.md)) | Working pilot; rules partly pending lawyer review |
+| Command line (`dates`, `check`, `deadline`, `privacy`, `matter`, `ocr`, `bookmark`, `defects`, `prepare`; experimental `draft`) | Working |
 | Local OCR for English/Hindi PDFs (PyMuPDF + Tesseract) | Working prototype |
 | Local-first model routing (Ollama by default; cloud models blocked unless `STRICT_LOCAL_ONLY=false`) | Working prototype |
 | Citation extraction (SCC, AIR, INSC neutral citations) | Working |
@@ -113,6 +114,9 @@ python -m src.privacy.scanner --file draft.txt
 
 # Build the List of Dates and Events from the facts
 python -m src.cli dates --file facts.txt
+
+# Before e-filing: OCR, bookmark and defect-check a paperbook (needs pypdf; OCR needs OCRmyPDF)
+python -m src.cli prepare --pdf petition.pdf --court DHC
 ```
 
 Run the tests:
