@@ -26,7 +26,7 @@ There is no open, auditable AI tooling built around Indian statutes, Indian cour
 ## What This Project Aims to Build
 
 1. **Court-aware drafting** – Help draft and check pleadings (writ petitions, bail applications, replies, written statements) against the formats and practice directions of specific courts (Supreme Court, High Courts, district courts).
-2. **Research with verifiable citations** – Research workflows over Indian statutes and judgments where every authority cited can be deterministically checked against its source; **no unverified citations**.
+2. **Research with verifiable citations** – Research workflows over Indian statutes and judgments where every authority cited is checked against a trusted index of primary sources, and anything that cannot be matched is flagged for manual verification rather than passed through.
 3. **Indian-language support** – Reading, summarising, and drafting Hindi and regional-language legal documents.
 4. **Procedural checklists** – Limitation calculation, court fees, filing defects, and listing requirements.
 5. **Privacy first** – Designed so client documents stay locally on the lawyer's own machine.
@@ -45,3 +45,79 @@ flowchart TD
     E --> G[Deterministic Citation Verifier<br/>SCC / AIR / Neutral Citations]
     G -->|Verified Only| F
     G -->|Unverified / Hallucinated| H[Flagged & Blocked]
+```
+
+---
+
+## What Works Today
+
+This is an early prototype. Here is what each part does today:
+
+| Component | Status |
+| :--- | :--- |
+| CLI (`vault`, `ocr`, `draft`) | Working prototype |
+| Local OCR for English/Hindi PDFs (PyMuPDF + Tesseract) | Working prototype |
+| Local-first model routing (Ollama by default; cloud models blocked unless `STRICT_LOCAL_ONLY=false`) | Working prototype |
+| Citation extraction (SCC, AIR, INSC neutral citations) | Working |
+| Citation verification | **Seed index only.** Checks against a small local list in `evals/citation_verification_set.json`; every other citation is flagged `UNVERIFIED_BLOCKED` for manual checking. Building a real index from public judgment data is on the roadmap. |
+| Templates in `artifacts/` | Starting points for lawyers; must be checked against current law and court practice before use |
+
+---
+
+## Getting Started
+
+Requirements: Python 3.10+, [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) with the Hindi language pack (for `ocr`), and [Ollama](https://ollama.com) with a local model (for `draft`).
+
+```bash
+git clone https://github.com/jangidyash1/indian-legal-ai-agent.git
+cd indian-legal-ai-agent
+pip install -r requirements.txt
+cp .env.example .env
+
+ollama pull llama3.2
+
+# Create a local matter vault
+python -m src.cli vault --matter WP_1234_2026 --forum "Delhi High Court"
+
+# OCR a local PDF (English + Hindi)
+python -m src.cli ocr --pdf order.pdf
+
+# Draft with prompt refinement and a citation audit
+python -m src.cli draft --task WRIT_PETITION --goal "Challenge cancellation of trade licence"
+```
+
+Run the tests:
+
+```bash
+python -m unittest discover tests
+```
+
+---
+
+## Roadmap (First 6 Months)
+
+- [ ] Define scope, architecture and evaluation criteria
+- [ ] Build a test set of real (anonymised) Indian litigation tasks
+- [ ] Citation-verification index built from public Supreme Court and High Court judgment data
+- [ ] First end-to-end drafting workflow (writ petition before a High Court)
+- [ ] Hindi document support beyond OCR (summarising and drafting)
+- [ ] Documentation for lawyers with no coding background
+- [ ] First public release
+
+---
+
+## Who Is Behind It
+
+Maintained by **Yash Jangid**, an advocate practising before the Supreme Court of India, the Delhi High Court and the Rajasthan High Court, and a barrister of England & Wales (Inner Temple). Yash's practice covers enforcement and financial-crime litigation and arbitration, and he is authoring a forthcoming monograph on arbitration and artificial intelligence (Springer Nature).
+
+Related project: [indian-arbitration-ai-toolkit](https://github.com/jangidyash1/indian-arbitration-ai-toolkit) · Website: [yashjangid.in](https://yashjangid.in)
+
+---
+
+## Disclaimer
+
+This tool assists lawyers; it does not replace legal advice or professional judgment. Every output, citation and template must be checked by a qualified lawyer before use.
+
+## Licence
+
+[Apache License 2.0](LICENSE)
