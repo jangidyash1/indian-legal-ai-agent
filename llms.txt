@@ -1,6 +1,6 @@
 # Indian Legal AI Agent
 
-> Open-source, local-first AI agent built for Indian legal practice: court-specific drafting, deterministic citation verification (SCC, AIR, INSC), and Hindi/regional-language document support.
+> Open-source, local-first AI agent built for Indian legal practice: court-specific drafting, citation extraction and verification against a local index (SCC, AIR, INSC; seed index for now), and Hindi/regional-language document support.
 
 ## Core Documentation
 - [README.md](README.md): Project overview, problem statement, Mermaid architecture, and 6-month roadmap.
