@@ -37,3 +37,15 @@ Domain expertise is the hardest part of legal AI. You can contribute directly vi
 Before opening any Issue or Pull Request, confirm that:
 - [ ] **No client PII or confidential material** is present anywhere in your text, code, or sample documents.
 - [ ] **No unverified AI-generated case citations** are included in documentation or benchmarks.
+
+---
+
+## Legal Requirements for Contributions
+
+By opening a Pull Request you confirm that:
+
+1. **Licence:** your contribution is licensed under the Apache License 2.0, as provided in Section 5 of that licence.
+2. **Your own work:** you wrote it yourself, or it comes from a source whose licence allows inclusion here and you have kept the required attribution. Do not copy code, templates or documents from other projects, law firms, chambers or former employers without that permission. Never submit precedents, drafts or know-how that are confidential to a firm, chambers, client or employer.
+3. **No law-report editorial content:** do not copy headnotes, summaries, editorial notes or copy-edited judgment text from SCC, AIR, SCC Online, Manupatra or any other commercial reporter or database. Copy-edited versions of judgments can carry copyright (*Eastern Book Co. v. D.B. Modak*, (2008) 1 SCC 1). Citation strings are fine. For judgment text, use the official court copy; Section 52(1)(q)(iv) of the Copyright Act, 1957 permits reproduction of judgments unless reproduction is prohibited.
+4. **Court and government portals:** follow each portal's terms of use. Do not bypass CAPTCHAs, logins or rate limits, and do not mass-download.
+5. **Personal data:** do not submit personal data, in line with the Digital Personal Data Protection Act, 2023. Anonymise all fact patterns. Never include material from sealed or in-camera proceedings, or anything that could identify a victim of a sexual offence (Section 72, Bharatiya Nyaya Sanhita, 2023) or a child in conflict with the law (Section 74, Juvenile Justice (Care and Protection of Children) Act, 2015).
