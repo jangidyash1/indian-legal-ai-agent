@@ -1,0 +1,57 @@
+import json
+import unittest
+
+from src import mcp_tools
+
+
+class TestMcpTools(unittest.TestCase):
+    def assertJsonable(self, value):
+        json.dumps(value)
+
+    def test_criminal_law_check(self):
+        out = mcp_tools.check_criminal_law_references("Section 420 IPC", "2024-09-10")
+        self.assertJsonable(out)
+        self.assertEqual(out["findings"][0]["level"], "ERROR")
+        self.assertEqual(out["findings"][0]["new_section"], "318(4)")
+
+    def test_bad_date_is_explained(self):
+        with self.assertRaises(ValueError):
+            mcp_tools.check_criminal_law_references("Section 420 IPC", "10/09/2024")
+
+    def test_list_presets(self):
+        out = mcp_tools.list_limitation_presets()
+        self.assertJsonable(out)
+        self.assertIn("ARB_34_3", [p["id"] for p in out["presets"]])
+
+    def test_limitation_with_preset(self):
+        out = mcp_tools.calculate_limitation("2026-01-10", preset_id="ARB_34_3",
+                                             court_closed_dates=["2026-04-10"])
+        self.assertJsonable(out)
+        self.assertEqual(out["last_day"], "2026-04-11")
+
+    def test_limitation_custom_period_with_exclusion(self):
+        out = mcp_tools.calculate_limitation("2026-01-01", days=30,
+                                             excluded_periods=[["2026-01-05", "2026-01-14"]])
+        self.assertEqual(out["last_day"], "2026-02-10")
+
+    def test_limitation_needs_a_period(self):
+        with self.assertRaises(ValueError):
+            mcp_tools.calculate_limitation("2026-01-01")
+
+    def test_unknown_preset(self):
+        with self.assertRaises(ValueError):
+            mcp_tools.calculate_limitation("2026-01-01", preset_id="NOPE")
+
+    def test_privacy_scan(self):
+        out = mcp_tools.scan_for_personal_data("PAN ABCPE1234F")
+        self.assertJsonable(out)
+        self.assertEqual(out["findings"][0]["kind"], "PAN")
+
+    def test_citations(self):
+        out = mcp_tools.verify_case_citations("(1978) 1 SCC 248 and (2017) 10 SCC 1")
+        self.assertJsonable(out)
+        self.assertEqual([c["status"] for c in out["citations"]], ["VERIFIED", "UNVERIFIED_BLOCKED"])
+
+
+if __name__ == "__main__":
+    unittest.main()
