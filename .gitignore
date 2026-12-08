@@ -1,0 +1,13 @@
+# Local client vaults, bookmarks, and practitioner memory
+.legal_agent/
+*.pdf
+*.docx
+
+# Environment secrets
+.env
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
