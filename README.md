@@ -1,47 +1,47 @@
 # Indian Legal AI Agent
 
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![Status](https://img.shields.io/badge/Status-Design_Phase-orange.svg)](#roadmap-first-6-months)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+[![Domain](https://img.shields.io/badge/Domain-Indian_Law-indigo.svg)](#what-this-project-aims-to-build)
+
 An open-source AI agent built for the way law is actually practised in India.
 
 > **Status: early stage / design phase.** This repository is being set up in public from day one. Contributions, ideas and issues from lawyers, law students and developers are welcome.
 
-## The problem
+---
+
+## The Problem
 
 India has well over a million enrolled advocates. Most work in small practices, district courts and tribunals, often in Hindi or a regional language. Yet most legal AI tools are:
 
-- priced for large firms,
-- built mainly around US/UK law, and
-- prone to inventing case law, which is dangerous in court.
+- **Priced for large firms**, putting them out of reach of independent practitioners and junior advocates,
+- **Built mainly around US/UK law**, ignoring Indian procedural codes, court rules, and filing conventions, and
+- **Prone to inventing case law**, which is dangerous and sanctionable in court.
 
-There is no open, auditable AI tooling built around Indian statutes, Indian court procedure and Indian-language practice.
+There is no open, auditable AI tooling built around Indian statutes, Indian court procedure, and Indian-language practice.
 
-## What this project aims to build
+---
 
-1. **Court-aware drafting** – help draft and check pleadings (writ petitions, bail applications, replies, written statements) against the formats and practice directions of specific courts (Supreme Court, High Courts, district courts).
-2. **Research with verifiable citations** – research workflows over Indian statutes and judgments where every authority cited can be checked against its source; no unverified citations.
-3. **Indian-language support** – reading, summarising and drafting Hindi and regional-language legal documents.
-4. **Procedural checklists** – limitation, court fees, filing defects and listing requirements.
-5. **Privacy first** – designed so client documents can stay on the lawyer's own machine.
+## What This Project Aims to Build
 
-## Roadmap (first 6 months)
+1. **Court-aware drafting** – Help draft and check pleadings (writ petitions, bail applications, replies, written statements) against the formats and practice directions of specific courts (Supreme Court, High Courts, district courts).
+2. **Research with verifiable citations** – Research workflows over Indian statutes and judgments where every authority cited can be deterministically checked against its source; **no unverified citations**.
+3. **Indian-language support** – Reading, summarising, and drafting Hindi and regional-language legal documents.
+4. **Procedural checklists** – Limitation calculation, court fees, filing defects, and listing requirements.
+5. **Privacy first** – Designed so client documents stay locally on the lawyer's own machine.
 
-- [ ] Define scope, architecture and evaluation criteria
-- [ ] Build a test set of real (anonymised) Indian litigation tasks
-- [ ] Citation-verification module
-- [ ] First drafting workflow (e.g. writ petition before a High Court)
-- [ ] Hindi document support
-- [ ] Documentation for lawyers with no coding background
-- [ ] First public release
+---
 
-## Who is behind it
+## Proposed Architecture
 
-Maintained by **Yash Jangid**, an advocate practising before the Supreme Court of India, the Delhi High Court and the Rajasthan High Court, and a barrister of England & Wales (Inner Temple). Yash's practice covers enforcement and financial-crime litigation and arbitration, and he is authoring a forthcoming monograph on arbitration and artificial intelligence (Springer Nature).
-
-Website: [yashjangid.in](https://yashjangid.in)
-
-## Disclaimer
-
-This tool is meant to assist lawyers, not replace legal advice or professional judgment. Every output must be checked by a qualified lawyer before use.
-
-## Licence
-
-[Apache License 2.0](LICENSE)
+```mermaid
+flowchart TD
+    A[Local Client Documents & Briefs<br/>PDF / Scanned Orders / Hindi & English] --> B[Local Ingestion & OCR<br/>Zero External Data Upload]
+    B --> C{Court & Task Router}
+    C -->|Drafting| D[Court Format & Practice Direction Engine<br/>SC / High Courts / District Courts]
+    C -->|Research| E[Statute & Case Law Retriever<br/>BNS / BNSS / BSA / IPC / CrPC / Judgments]
+    D --> F[Draft Pleading & Procedural Checklist]
+    E --> G[Deterministic Citation Verifier<br/>SCC / AIR / Neutral Citations]
+    G -->|Verified Only| F
+    G -->|Unverified / Hallucinated| H[Flagged & Blocked]
