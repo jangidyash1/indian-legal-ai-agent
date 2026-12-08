@@ -54,6 +54,25 @@ class TestMcpTools(unittest.TestCase):
         self.assertEqual(out["flagged"], 1)
         self.assertIn("LIST OF DATES AND EVENTS", out["court_format"])
 
+    def test_paperbook_tools(self):
+        try:
+            import pypdf  # noqa: F401
+            import reportlab  # noqa: F401
+        except ImportError:
+            self.skipTest("pypdf and reportlab needed")
+        import os, tempfile
+        from tests.make_sample_paperbook import build
+        with tempfile.TemporaryDirectory() as tmp:
+            pdf = build(os.path.join(tmp, "s.pdf"))
+            sug = mcp_tools.suggest_paperbook_bookmarks(pdf)
+            self.assertJsonable(sug)
+            self.assertTrue(any(b["title"] == "Prayer" for b in sug["bookmarks"]))
+            out = mcp_tools.bookmark_paperbook(pdf, os.path.join(tmp, "o.pdf"))
+            self.assertJsonable(out)
+            rep = mcp_tools.check_paperbook(out["output_path"], "DHC")
+            self.assertJsonable(rep)
+            self.assertEqual({f["rule_id"]: f["result"] for f in rep["findings"]}["PRAYER_BOOKMARK"], "OK")
+
     def test_citations(self):
         out = mcp_tools.verify_case_citations("(1978) 1 SCC 248 and (2017) 10 SCC 1")
         self.assertJsonable(out)
