@@ -1,0 +1,96 @@
+"""
+MCP server for the Indian Legal AI Agent.
+
+Exposes the project's tested, deterministic tools over the Model Context Protocol (an open
+standard), so any MCP-compatible AI assistant can call them instead of guessing:
+
+- check_criminal_law_references: old IPC/CrPC/Evidence Act references -> BNS/BNSS/BSA
+- calculate_limitation / list_limitation_presets: limitation deadlines with every step shown
+- scan_for_personal_data: Aadhaar, PAN, phone, email and protected-identity warnings
+- verify_case_citations: checks SCC/AIR/INSC citations against the local verified index
+
+Runs locally over stdio; nothing is sent anywhere by this server.
+
+Usage:
+    pip install "mcp>=1.2"
+    python -m src.mcp_server
+"""
+
+from __future__ import annotations
+
+from typing import List, Optional
+
+from src import mcp_tools
+
+try:  # MCP Python SDK 2.x
+    from mcp.server.mcpserver import MCPServer as _Server
+except ImportError:  # MCP Python SDK 1.x
+    from mcp.server.fastmcp import FastMCP as _Server
+
+INSTRUCTIONS = (
+    "Deterministic tools for Indian legal practice. Use them instead of answering from memory "
+    "when a user asks which new criminal-law provision replaces an IPC/CrPC/Evidence Act section, "
+    "when a limitation period or filing deadline must be computed, before a draft containing "
+    "personal data is shared, or to check case citations. Always pass on the tool's warnings and "
+    "verification status, and remind the user that a qualified lawyer must check the result."
+)
+
+server = _Server("indian-legal-ai-agent", instructions=INSTRUCTIONS)
+
+
+@server.tool()
+def check_criminal_law_references(text: str, offence_date: Optional[str] = None) -> dict:
+    """Find IPC, CrPC and Indian Evidence Act section references in a draft and give the
+    corresponding BNS, BNSS or BSA provision. If offence_date (YYYY-MM-DD) is given, flags an
+    ERROR where the IPC is cited for an offence on or after 1 July 2024."""
+    return mcp_tools.check_criminal_law_references(text, offence_date)
+
+
+@server.tool()
+def list_limitation_presets() -> dict:
+    """List the built-in limitation periods (Limitation Act articles, Arbitration Act s. 34(3),
+    NI Act ss. 138/142, Commercial Courts Act s. 13(1A), SLP) with their statutory source."""
+    return mcp_tools.list_limitation_presets()
+
+
+@server.tool()
+def calculate_limitation(
+    start_date: str,
+    preset_id: Optional[str] = None,
+    years: int = 0,
+    months: int = 0,
+    days: int = 0,
+    court_closed_dates: Optional[List[str]] = None,
+    excluded_periods: Optional[List[List[str]]] = None,
+) -> dict:
+    """Compute the last day of a limitation period. start_date is the date from which the
+    period is reckoned (YYYY-MM-DD; it is excluded under s. 12(1) Limitation Act). Use a
+    preset_id from list_limitation_presets, or give years/months/days. court_closed_dates are
+    dates the court is closed (s. 4); excluded_periods are [start, end] pairs of excludable time,
+    such as time taken to obtain a certified copy. Returns every step of the calculation."""
+    return mcp_tools.calculate_limitation(
+        start_date, preset_id, years, months, days, court_closed_dates, excluded_periods
+    )
+
+
+@server.tool()
+def scan_for_personal_data(text: str) -> dict:
+    """Check a draft for Aadhaar numbers (checksum-validated), PAN, mobile numbers and emails,
+    and warn where the law bars identifying a victim of a sexual offence or a child. Matches are
+    returned masked."""
+    return mcp_tools.scan_for_personal_data(text)
+
+
+@server.tool()
+def verify_case_citations(text: str) -> dict:
+    """Extract SCC, AIR and Supreme Court neutral (INSC) citations from text and check each
+    against the local verified index. Anything not found is flagged for manual verification."""
+    return mcp_tools.verify_case_citations(text)
+
+
+def main() -> None:
+    server.run()
+
+
+if __name__ == "__main__":
+    main()
