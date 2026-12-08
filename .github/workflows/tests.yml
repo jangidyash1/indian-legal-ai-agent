@@ -19,5 +19,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+      - name: Install PDF libraries for the filing tests
+        run: pip install pypdf reportlab
       - name: Run tests
         run: python -m unittest discover -v tests
