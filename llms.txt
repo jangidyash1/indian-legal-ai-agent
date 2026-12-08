@@ -1,0 +1,17 @@
+# Indian Legal AI Agent
+
+> Open-source, local-first AI agent built for Indian legal practice: court-specific drafting, deterministic citation verification (SCC, AIR, INSC), and Hindi/regional-language document support.
+
+## Core Documentation
+- [README.md](README.md): Project overview, problem statement, Mermaid architecture, and 6-month roadmap.
+- [CONTRIBUTING.md](CONTRIBUTING.md): Dual-track contribution guide for non-coding lawyers/law students and developers.
+- [SECURITY.md](SECURITY.md): Local-first privacy architecture and client confidentiality rules.
+- [data-sources.md](data-sources.md): Public Indian judicial, statutory, and regulatory portals (SCI, High Courts, eCourts, India Code, NCLT, SEBI, RBI, CCI, IBBI).
+
+## Workflow Specifications
+- [docs/workflows/parallel-document-review.md](docs/workflows/parallel-document-review.md): Multi-document & annexure tabular extraction with page-level grounding.
+- [docs/workflows/contract-redlining.md](docs/workflows/contract-redlining.md): Playbook-based contract deviation detection under Indian law.
+- [docs/workflows/corporate-circle-ups.md](docs/workflows/corporate-circle-ups.md): Transaction CP/CS checklists and MCA/FEMA closing verification.
+
+## Evaluation Benchmarks
+- [evals/citation_verification_set.json](evals/citation_verification_set.json): Benchmark dataset for testing SCC, neutral citations (`INSC`), hallucinated citation rejection, and IPC-to-BNS statute mappings.
