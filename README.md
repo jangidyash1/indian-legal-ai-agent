@@ -108,7 +108,9 @@ python -m unittest discover tests
 
 ## Who Is Behind It
 
-Maintained by **Yash Jangid**, an advocate practising before the Supreme Court of India, the Delhi High Court and the Rajasthan High Court, and a barrister of England & Wales (Inner Temple). Yash's practice covers enforcement and financial-crime litigation and arbitration, and he is authoring a forthcoming monograph on arbitration and artificial intelligence (Springer Nature).
+Maintained by **Yash Jangid**, Advocate (enrolled with the Bar Council of Rajasthan) and Barrister of England & Wales (Inner Temple), **unregistered barrister**: he does not hold a practising certificate from the Bar Standards Board and does not practise as a barrister in England & Wales. He is the author of a forthcoming monograph on arbitration and artificial intelligence (Springer Nature).
+
+Professional titles are given for identification only. This repository is an open-source software and research project. It is **not an advertisement or a solicitation of work**, and nothing in it is an offer to provide legal services.
 
 Related project: [indian-arbitration-ai-toolkit](https://github.com/jangidyash1/indian-arbitration-ai-toolkit) · Website: [yashjangid.in](https://yashjangid.in)
 
@@ -116,8 +118,10 @@ Related project: [indian-arbitration-ai-toolkit](https://github.com/jangidyash1/
 
 ## Disclaimer
 
-This tool assists lawyers; it does not replace legal advice or professional judgment. Every output, citation and template must be checked by a qualified lawyer before use.
+- This software and the templates in this repository are general tools for qualified lawyers. They are **not legal advice** and do not create a lawyer–client relationship with the maintainer or any contributor, including by using the software, opening an issue or contacting the maintainer.
+- Every output, citation and template must be checked by a qualified lawyer against the current law and court practice before use.
+- The software is provided "as is", without warranties or conditions of any kind, and the maintainer and contributors are not liable for its use, as set out in Sections 7 and 8 of the Apache License 2.0.
 
 ## Licence
 
-[Apache License 2.0](LICENSE)
+[Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for copyright and trademark notices.
