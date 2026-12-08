@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Indian Legal AI Agent – List of Dates, Draft Checker &amp; Deadline Calculator</title>
+<title>Indian Legal AI Agent – Filing Check, List of Dates, Draft Checker &amp; Deadline Calculator</title>
 <meta name="description" content="Free, open-source tools for Indian lawyers: build a List of Dates, flag old IPC/CrPC/Evidence Act references, check drafts for personal data, and calculate limitation deadlines. Runs in your browser.">
 <style>
   :root {
@@ -60,12 +60,13 @@
 <body>
 <header>
   <h1>Indian Legal AI Agent</h1>
-  <p class="lead">Free, open-source tools for Indian legal drafts. Everything runs inside your browser: your text is never uploaded.</p>
+  <p class="lead">Free, open-source tools for Indian legal drafts and filings. Everything runs inside your browser: your text is never uploaded.</p>
   <p class="status" id="status" role="status">Loading the tools (first visit downloads about 10 MB; later visits are faster)…</p>
   <nav class="tabs" role="tablist">
     <button role="tab" aria-selected="true" aria-controls="panel-draft" id="tab-draft">Check a draft</button>
     <button role="tab" aria-selected="false" aria-controls="panel-dates" id="tab-dates">List of Dates</button>
     <button role="tab" aria-selected="false" aria-controls="panel-deadline" id="tab-deadline">Deadline calculator</button>
+    <button role="tab" aria-selected="false" aria-controls="panel-filing" id="tab-filing">Filing check (PDF)</button>
   </nav>
 </header>
 
@@ -121,6 +122,28 @@
       <button class="primary" id="run-deadline" disabled>Calculate</button>
     </div>
     <div class="card results" id="deadline-results" hidden></div>
+  </section>
+  <section id="panel-filing" role="tabpanel" aria-labelledby="tab-filing" hidden>
+    <div class="card">
+      <h2>Filing check: bookmarks and registry defects</h2>
+      <p class="meta">Choose the final paperbook PDF. It is read inside your browser and never uploaded. You get a defect report (pilot: Delhi High Court and Supreme Court), the pages that still need OCR, and court-style bookmarks with page ranges that you can edit and download.</p>
+      <label for="pdf-file">Paperbook PDF</label>
+      <input type="file" id="pdf-file" accept="application/pdf,.pdf">
+      <label for="court">Court</label>
+      <select id="court"><option value="DHC">Delhi High Court</option><option value="SCI">Supreme Court of India</option></select>
+      <button class="primary" id="run-filing" disabled>Check paperbook</button>
+      <p class="meta" id="filing-status"></p>
+    </div>
+    <div class="card results" id="filing-results" hidden></div>
+    <div class="card" id="bookmark-card" hidden>
+      <h2>Bookmarks</h2>
+      <p class="meta">Drafted from the paperbook's index and page headings. Edit any line (<code>Title | first page</code>); page ranges are added automatically. Avoid "Colly": describe each document.</p>
+      <textarea id="bookmark-spec" style="min-height:260px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem"></textarea>
+      <div class="actions">
+        <button class="primary" id="download-bookmarked" type="button">Download bookmarked PDF</button>
+      </div>
+      <p class="meta" id="bookmark-status"></p>
+    </div>
   </section>
 </main>
 
@@ -219,6 +242,7 @@ async function boot() {
     $("run-check").disabled = false;
     $("run-deadline").disabled = false;
     $("run-dates").disabled = false;
+    $("run-filing").disabled = false;
     $("status").textContent = "Ready. Your text stays on this device.";
   } catch (e) {
     $("status").textContent = "The tools could not load (" + e.message + "). Check your connection and reload the page.";
@@ -272,6 +296,115 @@ function renderDeadline(r) {
   box.hidden = false;
   box.scrollIntoView({ behavior: "smooth", block: "start" });
 }
+
+// ---------- Filing check (PDF) ----------
+const FILING_FILES = ["src/filing/__init__.py", "src/filing/pdftext.py", "src/filing/bookmarks.py", "src/filing/defects.py", "data/defect_rules.json"];
+const FILING_GLUE = `
+import json
+from pypdf import PdfReader
+from src.filing.pdftext import page_texts, pages_without_text
+from src.filing.bookmarks import suggest_bookmarks, parse_manual, write_bookmarks, read_bookmarks
+from src.filing.defects import check_texts
+
+def filing_analyse(path, court):
+    reader = PdfReader(path)
+    texts = page_texts(reader)
+    marks = suggest_bookmarks(texts)
+    report = check_texts(texts, read_bookmarks(reader), court)
+    return json.dumps({
+        "pages": len(texts),
+        "no_text": pages_without_text(texts),
+        "spec": "\\n".join(f"{m.title} | {m.start}" for m in marks),
+        "report": report,
+    })
+
+def filing_write(src, dst, spec, court):
+    reader = PdfReader(src)
+    marks = parse_manual(spec, len(reader.pages))
+    write_bookmarks(src, dst, marks)
+    out = PdfReader(dst)
+    report = check_texts(page_texts(out), read_bookmarks(out), court)
+    return json.dumps({"count": len(marks), "report": report})
+`;
+let filingReady = false;
+
+async function ensureFiling() {
+  if (filingReady) return;
+  $("filing-status").textContent = "Loading the PDF tools (first time only)…";
+  await py.loadPackage("micropip");
+  await py.pyimport("micropip").install("pypdf");
+  py.FS.mkdirTree("/repo/src/filing");
+  for (const f of FILING_FILES) {
+    const res = await fetch("../" + f, { cache: "no-cache" });
+    if (!res.ok) throw new Error("Could not load " + f);
+    py.FS.writeFile("/repo/" + f, await res.text());
+  }
+  py.runPython(FILING_GLUE);
+  filingReady = true;
+}
+
+function renderFiling(data) {
+  const box = $("filing-results");
+  box.replaceChildren();
+  const r = data.report;
+  box.appendChild(el("h2", {}, `Defect check: ${r.court}`));
+  box.appendChild(el("p", { class: "meta" }, `${data.pages} pages · ${r.summary.DEFECT} defect(s) · ${r.summary.CHECK} to check · ${r.summary.OK} OK`));
+  if (data.no_text.length) {
+    box.appendChild(el("div", { class: "finding ERROR" },
+      `OCR needed on ${data.no_text.length} page(s): ${data.no_text.slice(0, 20).join(", ")}${data.no_text.length > 20 ? "…" : ""}. ` +
+      "Make the PDF searchable before filing (see 'How to OCR' in the project's docs), then check again."));
+  }
+  const order = { DEFECT: 0, CHECK: 1, OK: 2 };
+  const level = { DEFECT: "ERROR", CHECK: "CHECK", OK: "INFO" };
+  for (const f of [...r.findings].sort((a, b) => order[a.result] - order[b.result])) {
+    const d = el("div", { class: "finding " + level[f.result] });
+    d.appendChild(el("span", { class: "tag" }, f.result));
+    d.appendChild(el("strong", {}, f.title));
+    d.appendChild(el("div", {}, f.message + (f.pages.length ? ` (pp. ${f.pages.slice(0, 15).join(", ")})` : "")));
+    d.appendChild(el("div", { class: "meta" }, `Basis: ${f.basis}${f.status === "pending_lawyer_review" ? " · pending lawyer review" : ""}`));
+    box.appendChild(d);
+  }
+  box.appendChild(el("h3", {}, "Also check by hand"));
+  const ul = el("ul");
+  for (const item of r.manual_checklist) ul.appendChild(el("li", {}, item));
+  box.appendChild(ul);
+  box.appendChild(el("p", { class: "meta" }, r.notice));
+  box.hidden = false;
+}
+
+$("run-filing").addEventListener("click", async () => {
+  const file = $("pdf-file").files[0];
+  if (!file) { $("pdf-file").focus(); return; }
+  $("run-filing").disabled = true;
+  try {
+    await ensureFiling();
+    $("filing-status").textContent = "Reading the PDF…";
+    py.FS.writeFile("/tmp/input.pdf", new Uint8Array(await file.arrayBuffer()));
+    const data = JSON.parse(py.globals.get("filing_analyse")("/tmp/input.pdf", $("court").value));
+    renderFiling(data);
+    $("bookmark-spec").value = data.spec;
+    $("bookmark-card").hidden = false;
+    $("filing-status").textContent = `Checked ${file.name}. Nothing was uploaded.`;
+    $("filing-results").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (e) {
+    $("filing-status").textContent = "Could not read this PDF: " + (e.message || e).toString().split("\n").slice(-2).join(" ");
+  } finally { $("run-filing").disabled = false; }
+});
+
+$("download-bookmarked").addEventListener("click", () => {
+  const file = $("pdf-file").files[0];
+  try {
+    const data = JSON.parse(py.globals.get("filing_write")("/tmp/input.pdf", "/tmp/output.pdf", $("bookmark-spec").value, $("court").value));
+    const bytes = py.FS.readFile("/tmp/output.pdf");
+    const a = el("a", { href: URL.createObjectURL(new Blob([bytes], { type: "application/pdf" })), download: (file ? file.name.replace(/\.pdf$/i, "") : "paperbook") + "_bookmarked.pdf" });
+    document.body.appendChild(a); a.click(); a.remove();
+    const s = data.report.summary;
+    $("bookmark-status").textContent = `${data.count} bookmarks written. Re-check of the new file: ${s.DEFECT} defect(s), ${s.CHECK} to check. Open it and click-test every bookmark before filing.`;
+    renderFiling({ pages: data.report.pages, no_text: [], report: data.report });
+  } catch (e) {
+    $("bookmark-status").textContent = "Could not write bookmarks: " + (e.message || e).toString().split("\n").slice(-2).join(" ");
+  }
+});
 
 function renderDates(data) {
   const box = $("dates-results");
@@ -370,7 +503,7 @@ $("sample").addEventListener("click", () => {
   $("offence-date").value = "2024-09-10";
 });
 
-const TABS = [["tab-draft", "panel-draft"], ["tab-dates", "panel-dates"], ["tab-deadline", "panel-deadline"]];
+const TABS = [["tab-draft", "panel-draft"], ["tab-dates", "panel-dates"], ["tab-deadline", "panel-deadline"], ["tab-filing", "panel-filing"]];
 for (const [tab, panel] of TABS) {
   $(tab).addEventListener("click", () => {
     for (const [t, p] of TABS) {
