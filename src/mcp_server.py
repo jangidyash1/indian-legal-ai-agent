@@ -8,6 +8,8 @@ standard), so any MCP-compatible AI assistant can call them instead of guessing:
 - calculate_limitation / list_limitation_presets: limitation deadlines with every step shown
 - scan_for_personal_data: Aadhaar, PAN, phone, email and protected-identity warnings
 - build_list_of_dates_and_events: the List of Dates for a petition, from the facts
+- check_paperbook / suggest_paperbook_bookmarks / bookmark_paperbook: registry defect check
+  (pilot: Delhi High Court, Supreme Court) and court-style bookmarks for a local PDF
 - verify_case_citations: checks SCC/AIR/INSC citations against the local verified index
 
 Runs locally over stdio; nothing is sent anywhere by this server.
@@ -31,7 +33,7 @@ except ImportError:  # MCP Python SDK 1.x
 INSTRUCTIONS = (
     "Deterministic tools for Indian legal practice. Use them instead of answering from memory "
     "when a user asks which new criminal-law provision replaces an IPC/CrPC/Evidence Act section, "
-    "when a limitation period or filing deadline must be computed, when a List of Dates is needed, before a draft containing "
+    "when a limitation period or filing deadline must be computed, when a List of Dates is needed, before e-filing a paperbook PDF, before a draft containing "
     "personal data is shared, or to check case citations. Always pass on the tool's warnings and "
     "verification status, and remind the user that a qualified lawyer must check the result."
 )
@@ -89,6 +91,29 @@ def build_list_of_dates_and_events(text: str) -> dict:
     September 12, 2023, 2024-01-10, 'August 2023'), sorted chronologically, with the paragraph
     it came from. Ambiguous day/month order, two-digit years and month-only dates are flagged."""
     return mcp_tools.build_list_of_dates_and_events(text)
+
+
+@server.tool()
+def check_paperbook(pdf_path: str, court: str = "DHC") -> dict:
+    """Check a local paperbook PDF for common registry defects before e-filing. court is 'DHC'
+    (Delhi High Court) or 'SCI' (Supreme Court of India). Pilot: reports DEFECT / CHECK / OK per
+    rule with pages, plus a manual checklist; it cannot see signatures or stamps."""
+    return mcp_tools.check_paperbook(pdf_path, court)
+
+
+@server.tool()
+def suggest_paperbook_bookmarks(pdf_path: str) -> dict:
+    """Draft court-style bookmarks for a local paperbook PDF from its index and headings:
+    page ranges in every title, separate Prayer, provision of law in application titles, no 'Colly'.
+    Also lists pages that have no searchable text (need OCR)."""
+    return mcp_tools.suggest_paperbook_bookmarks(pdf_path)
+
+
+@server.tool()
+def bookmark_paperbook(pdf_path: str, output_path: str, titles: Optional[str] = None) -> dict:
+    """Write bookmarks into a new copy of a local PDF (the original is never changed). titles is
+    optional: lines of 'Title | first page'; without it the suggested bookmarks are used."""
+    return mcp_tools.bookmark_paperbook(pdf_path, output_path, titles)
 
 
 @server.tool()

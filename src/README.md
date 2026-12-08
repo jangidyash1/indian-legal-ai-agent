@@ -9,6 +9,7 @@
 | `privacy/scanner.py` | Detects personal identifiers and protected-identity matters |
 | `chronology/builder.py` | Builds the List of Dates and Events from the facts of a matter |
 | `matters/matter_folder.py` | One isolated local folder per matter |
+| `filing/` | OCR check, court-style bookmarks and the registry defect checker (needs `pypdf`; OCR needs OCRmyPDF) |
 | `cli.py` | Command line for all of the above |
 | `mcp_tools.py`, `mcp_server.py` | MCP server exposing the tools above to AI assistants (see `docs/MCP.md`) |
 | `verification/citation_parser.py` | Extracts SCC/AIR/INSC citations and checks them against a local index |

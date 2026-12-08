@@ -100,6 +100,34 @@ def build_list_of_dates_and_events(text: str) -> dict:
     }
 
 
+def check_paperbook(pdf_path: str, court: str = "DHC") -> dict:
+    from src.filing.defects import check_pdf  # needs pypdf
+    return check_pdf(pdf_path, court)
+
+
+def suggest_paperbook_bookmarks(pdf_path: str) -> dict:
+    from pypdf import PdfReader
+    from src.filing.bookmarks import bookmarks_as_dicts, suggest_bookmarks
+    from src.filing.pdftext import page_texts, pages_without_text
+    texts = page_texts(PdfReader(pdf_path))
+    return {
+        "bookmarks": bookmarks_as_dicts(suggest_bookmarks(texts)),
+        "pages_without_text": pages_without_text(texts),
+        "note": "Draft bookmarks. Review the titles, then call bookmark_paperbook to write them.",
+    }
+
+
+def bookmark_paperbook(pdf_path: str, output_path: str, titles: Optional[str] = None) -> dict:
+    from pypdf import PdfReader
+    from src.filing.bookmarks import bookmarks_as_dicts, parse_manual, suggest_bookmarks, write_bookmarks
+    from src.filing.pdftext import page_texts
+    texts = page_texts(PdfReader(pdf_path))
+    marks = parse_manual(titles, len(texts)) if titles else suggest_bookmarks(texts)
+    write_bookmarks(pdf_path, output_path, marks)
+    return {"output_path": output_path, "bookmarks": bookmarks_as_dicts(marks),
+            "note": "A new file was written; the original is unchanged. Click-test every bookmark before filing."}
+
+
 def verify_case_citations(text: str) -> dict:
     results = verify_citations_against_dataset(text)
     return {

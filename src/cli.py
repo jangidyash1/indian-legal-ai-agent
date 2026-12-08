@@ -11,6 +11,11 @@ Examples:
     python -m src.cli deadline --preset ARB_34_3 --start 2026-01-10 --closed 2026-04-10
     python -m src.cli privacy --file draft.txt
     python -m src.cli matter --id WP_1234_2026 --forum "Delhi High Court"
+
+Filing (needs pypdf; OCR also needs OCRmyPDF and Tesseract):
+    python -m src.cli prepare --pdf petition.pdf --court DHC     # OCR + bookmarks + defect check
+    python -m src.cli bookmark --pdf petition.pdf --dry-run       # show suggested bookmarks
+    python -m src.cli defects --pdf petition.pdf --court SCI
 """
 
 import argparse
@@ -73,11 +78,57 @@ def cmd_matter(args):
     print(f"Matter folder ready at: {path}")
 
 
+def _out_path(src: str, suffix: str) -> str:
+    p = Path(src)
+    return str(p.with_name(f"{p.stem}_{suffix}{p.suffix}"))
+
+
 def cmd_ocr(args):
-    from src.ingestion.ocr_pipeline import extract_document_pages
-    for p in extract_document_pages(args.pdf, languages=args.lang):
-        print(f"\n--- Page {p['page_number']} ({p['source_type']}) ---")
-        print(p["text"][:500])
+    from src.filing.pdftext import ocr_pdf
+    out = args.out or _out_path(args.pdf, "ocr")
+    print(f"Searchable copy written to {ocr_pdf(args.pdf, out, args.lang)}")
+
+
+def cmd_bookmark(args):
+    from pypdf import PdfReader
+    from src.filing.bookmarks import parse_manual, suggest_bookmarks, write_bookmarks
+    from src.filing.pdftext import page_texts
+    texts = page_texts(PdfReader(args.pdf))
+    marks = parse_manual(_read(args.titles), len(texts)) if args.titles else suggest_bookmarks(texts)
+    for m in marks:
+        print(f"{m.start:>4}  {m.label()}")
+    if args.dry_run:
+        print("\nDry run: nothing written. Save the lines as 'Title | page' in a file and pass --titles to adjust.")
+        return
+    out = args.out or _out_path(args.pdf, "bookmarked")
+    write_bookmarks(args.pdf, out, marks)
+    print(f"\nBookmarked copy written to {out}")
+
+
+def cmd_defects(args):
+    from src.filing.defects import check_pdf, format_report
+    print(format_report(check_pdf(args.pdf, args.court)))
+
+
+def cmd_prepare(args):
+    from pypdf import PdfReader
+    from src.filing.bookmarks import suggest_bookmarks, write_bookmarks
+    from src.filing.defects import check_pdf, format_report
+    from src.filing.pdftext import ocr_available, ocr_pdf, page_texts, pages_without_text
+    src = args.pdf
+    missing = pages_without_text(page_texts(PdfReader(src)))
+    if missing:
+        if ocr_available():
+            src = ocr_pdf(src, _out_path(args.pdf, "ocr"), args.lang)
+            print(f"OCR done for {len(missing)} page(s) without text.")
+        else:
+            print(f"{len(missing)} page(s) have no text and OCRmyPDF is not installed; continuing without OCR.")
+    out = args.out or _out_path(args.pdf, "filing_ready")
+    marks = suggest_bookmarks(page_texts(PdfReader(src)))
+    write_bookmarks(src, out, marks)
+    print(f"{len(marks)} bookmarks added. Review them in the PDF before filing.\n")
+    print(format_report(check_pdf(out, args.court)))
+    print(f"\nFiling copy: {out} (your original is unchanged)")
 
 
 def cmd_draft(args):
@@ -129,10 +180,30 @@ def main() -> None:
     p.add_argument("--parties", default="", help="Cause title / parties")
     p.set_defaults(func=cmd_matter)
 
-    p = sub.add_parser("ocr", help="Extract text from a native or scanned PDF (experimental)")
+    p = sub.add_parser("ocr", help="Make a searchable (OCR) copy of a PDF")
     p.add_argument("--pdf", required=True)
-    p.add_argument("--lang", default="eng+hin")
+    p.add_argument("--out")
+    p.add_argument("--lang", default="eng", help="Tesseract languages, e.g. eng+hin")
     p.set_defaults(func=cmd_ocr)
+
+    p = sub.add_parser("bookmark", help="Add court-style bookmarks with page ranges")
+    p.add_argument("--pdf", required=True)
+    p.add_argument("--out")
+    p.add_argument("--titles", help="File of 'Title | start page' lines to use instead of the suggestions")
+    p.add_argument("--dry-run", action="store_true")
+    p.set_defaults(func=cmd_bookmark)
+
+    p = sub.add_parser("defects", help="Check a paperbook for common registry defects (pilot)")
+    p.add_argument("--pdf", required=True)
+    p.add_argument("--court", default="DHC", choices=["DHC", "SCI"])
+    p.set_defaults(func=cmd_defects)
+
+    p = sub.add_parser("prepare", help="OCR, bookmark and defect-check a paperbook in one step")
+    p.add_argument("--pdf", required=True)
+    p.add_argument("--out")
+    p.add_argument("--court", default="DHC", choices=["DHC", "SCI"])
+    p.add_argument("--lang", default="eng")
+    p.set_defaults(func=cmd_prepare)
 
     p = sub.add_parser("draft", help="Refine a prompt and generate a draft with a local model (experimental)")
     p.add_argument("--task", required=True, choices=["WRIT_PETITION", "BAIL_APPLICATION", "CONTRACT_REVIEW", "CASE_RESEARCH"])
