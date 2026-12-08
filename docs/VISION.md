@@ -31,7 +31,7 @@ This document sets out the gaps commonly found in legal AI tools used in India a
 ## Architecture (target)
 
 ```
-Documents ──► Local ingestion & OCR ──► Matter vault (isolated per matter)
+Documents ──► Local ingestion & OCR ──► Matter folder (isolated per matter)
                                               │
 User task ──► Task router ──► Deterministic engines ──────────┐
                   │            (transition linter, limitation, │
