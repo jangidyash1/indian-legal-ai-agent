@@ -1,0 +1,42 @@
+{
+  "dataset_version": "0.1.0",
+  "commencement_date": "2024-07-01",
+  "description": "Correspondence between legacy criminal laws (IPC 1860, CrPC 1973, Indian Evidence Act 1872) and the new laws (BNS 2023, BNSS 2023, BSA 2023), which came into force on 1 July 2024. Starter set of frequently cited provisions.",
+  "verification_note": "Every entry starts as 'pending_lawyer_review'. An entry is changed to 'verified' only after a qualified lawyer has checked it against the official text on India Code (https://www.indiacode.nic.in). The linter reports the status of each mapping it uses.",
+  "acts": {
+    "IPC": {"name": "Indian Penal Code, 1860", "successor": "BNS"},
+    "CrPC": {"name": "Code of Criminal Procedure, 1973", "successor": "BNSS"},
+    "IEA": {"name": "Indian Evidence Act, 1872", "successor": "BSA"},
+    "BNS": {"name": "Bharatiya Nyaya Sanhita, 2023"},
+    "BNSS": {"name": "Bharatiya Nagarik Suraksha Sanhita, 2023"},
+    "BSA": {"name": "Bharatiya Sakshya Adhiniyam, 2023"}
+  },
+  "mappings": [
+    {"old_act": "IPC", "old_section": "34", "new_act": "BNS", "new_section": "3(5)", "subject": "Acts done by several persons in furtherance of common intention", "verification_status": "pending_lawyer_review"},
+    {"old_act": "IPC", "old_section": "120B", "new_act": "BNS", "new_section": "61(2)", "subject": "Punishment of criminal conspiracy", "verification_status": "pending_lawyer_review"},
+    {"old_act": "IPC", "old_section": "302", "new_act": "BNS", "new_section": "103(1)", "subject": "Punishment for murder", "verification_status": "pending_lawyer_review"},
+    {"old_act": "IPC", "old_section": "304A", "new_act": "BNS", "new_section": "106(1)", "subject": "Causing death by negligence", "verification_status": "pending_lawyer_review"},
+    {"old_act": "IPC", "old_section": "304B", "new_act": "BNS", "new_section": "80", "subject": "Dowry death", "verification_status": "pending_lawyer_review"},
+    {"old_act": "IPC", "old_section": "307", "new_act": "BNS", "new_section": "109", "subject": "Attempt to murder", "verification_status": "pending_lawyer_review"},
+    {"old_act": "IPC", "old_section": "354", "new_act": "BNS", "new_section": "74", "subject": "Assault or criminal force to woman with intent to outrage her modesty", "verification_status": "pending_lawyer_review"},
+    {"old_act": "IPC", "old_section": "376", "new_act": "BNS", "new_section": "64", "subject": "Punishment for rape", "verification_status": "pending_lawyer_review"},
+    {"old_act": "IPC", "old_section": "379", "new_act": "BNS", "new_section": "303(2)", "subject": "Punishment for theft", "verification_status": "pending_lawyer_review"},
+    {"old_act": "IPC", "old_section": "406", "new_act": "BNS", "new_section": "316(2)", "subject": "Punishment for criminal breach of trust", "verification_status": "pending_lawyer_review"},
+    {"old_act": "IPC", "old_section": "420", "new_act": "BNS", "new_section": "318(4)", "subject": "Cheating and dishonestly inducing delivery of property", "verification_status": "pending_lawyer_review"},
+    {"old_act": "IPC", "old_section": "498A", "new_act": "BNS", "new_section": "85", "subject": "Cruelty by husband or relatives of husband", "verification_status": "pending_lawyer_review"},
+    {"old_act": "IPC", "old_section": "500", "new_act": "BNS", "new_section": "356(2)", "subject": "Punishment for defamation", "verification_status": "pending_lawyer_review"},
+    {"old_act": "IPC", "old_section": "506", "new_act": "BNS", "new_section": "351(2)", "subject": "Punishment for criminal intimidation", "verification_status": "pending_lawyer_review"},
+    {"old_act": "CrPC", "old_section": "41A", "new_act": "BNSS", "new_section": "35(3)", "subject": "Notice of appearance before police officer", "verification_status": "pending_lawyer_review"},
+    {"old_act": "CrPC", "old_section": "125", "new_act": "BNSS", "new_section": "144", "subject": "Maintenance of wives, children and parents", "verification_status": "pending_lawyer_review"},
+    {"old_act": "CrPC", "old_section": "154", "new_act": "BNSS", "new_section": "173", "subject": "Information in cognizable cases (FIR)", "verification_status": "pending_lawyer_review"},
+    {"old_act": "CrPC", "old_section": "156(3)", "new_act": "BNSS", "new_section": "175(3)", "subject": "Magistrate's power to order investigation", "verification_status": "pending_lawyer_review"},
+    {"old_act": "CrPC", "old_section": "161", "new_act": "BNSS", "new_section": "180", "subject": "Examination of witnesses by police", "verification_status": "pending_lawyer_review"},
+    {"old_act": "CrPC", "old_section": "164", "new_act": "BNSS", "new_section": "183", "subject": "Recording of confessions and statements", "verification_status": "pending_lawyer_review"},
+    {"old_act": "CrPC", "old_section": "167", "new_act": "BNSS", "new_section": "187", "subject": "Procedure when investigation cannot be completed in 24 hours (remand)", "verification_status": "pending_lawyer_review"},
+    {"old_act": "CrPC", "old_section": "173", "new_act": "BNSS", "new_section": "193", "subject": "Report of police officer on completion of investigation", "verification_status": "pending_lawyer_review"},
+    {"old_act": "CrPC", "old_section": "438", "new_act": "BNSS", "new_section": "482", "subject": "Anticipatory bail", "verification_status": "pending_lawyer_review"},
+    {"old_act": "CrPC", "old_section": "439", "new_act": "BNSS", "new_section": "483", "subject": "Special powers of High Court or Court of Session regarding bail", "verification_status": "pending_lawyer_review"},
+    {"old_act": "CrPC", "old_section": "482", "new_act": "BNSS", "new_section": "528", "subject": "Saving of inherent powers of High Court", "verification_status": "pending_lawyer_review"},
+    {"old_act": "IEA", "old_section": "65B", "new_act": "BSA", "new_section": "63", "subject": "Admissibility of electronic records", "verification_status": "pending_lawyer_review"}
+  ]
+}
