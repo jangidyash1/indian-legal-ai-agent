@@ -1,7 +1,7 @@
 """
 Actionable Legal Task & Registry Defect Lists.
 Converts court orders, registry defect sheets, or contract reviews into
-structured, deadline-tracked action items per Matter Vault.
+structured, deadline-tracked action items per matter folder.
 """
 
 import json
