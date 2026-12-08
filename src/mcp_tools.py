@@ -11,6 +11,7 @@ from dataclasses import asdict
 from datetime import date
 from typing import List, Optional
 
+from src.chronology.builder import build_list_of_dates, to_court_text, to_markdown
 from src.limitation.engine import Period, compute_deadline, compute_from_preset, load_presets
 from src.privacy.scanner import scan
 from src.statutes.transition import lint
@@ -86,6 +87,17 @@ def calculate_limitation(
 def scan_for_personal_data(text: str) -> dict:
     findings = scan(text)
     return {"findings": [asdict(f) for f in findings], "count": len(findings), "notice": NOTICE}
+
+
+def build_list_of_dates_and_events(text: str) -> dict:
+    events = build_list_of_dates(text)
+    return {
+        "events": [asdict(e) for e in events],
+        "court_format": to_court_text(events) if events else "",
+        "markdown": to_markdown(events) if events else "",
+        "flagged": sum(1 for e in events if e.flags),
+        "notice": "Draft aid: every date and event is taken from the text as written; check each against the record before filing.",
+    }
 
 
 def verify_case_citations(text: str) -> dict:
