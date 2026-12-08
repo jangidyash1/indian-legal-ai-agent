@@ -1,7 +1,9 @@
 """
 Legal Public Court Connector for Supreme Court of India & High Courts.
-Uses official public endpoints, AWS Open Data mirrors, and rate-limited caching
-in compliance with Section 52(1)(q) of the Copyright Act, 1957 and portal ToS.
+Uses official public endpoints and open-data mirrors, with robots.txt checks and
+rate-limited caching. Users are responsible for complying with each portal's terms of
+use. Judgment text is reproduced in reliance on Section 52(1)(q)(iv) of the Copyright
+Act, 1957; editorial content of law reports is not used.
 """
 
 import hashlib
