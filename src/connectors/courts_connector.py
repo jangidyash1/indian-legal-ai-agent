@@ -10,6 +10,8 @@ import time
 from pathlib import Path
 from typing import Dict, Optional
 import urllib.request
+import urllib.robotparser
+from urllib.parse import urlparse
 
 
 # Registry of official Indian Court & Open Data endpoints
@@ -45,6 +47,7 @@ class PoliteCourtClient:
         self.cache_dir.mkdir(parents=True, exist_ok=True)
         self.min_delay_sec = min_delay_sec
         self._last_request_ts = 0.0
+        self._robots: Dict[str, Optional[urllib.robotparser.RobotFileParser]] = {}
         self.user_agent = (
             "IndianLegalAIAgent/0.1 (Open-Source Legal Research; "
             "+https://github.com/jangidyash1/indian-legal-ai-agent)"
@@ -54,11 +57,29 @@ class PoliteCourtClient:
         digest = hashlib.sha256(url.encode("utf-8")).hexdigest()[:24]
         return self.cache_dir / f"{digest}.json"
 
+    def is_allowed_by_robots(self, url: str) -> bool:
+        """Checks the site's robots.txt; if it cannot be read, errs on the side of not fetching."""
+        parts = urlparse(url)
+        root = f"{parts.scheme}://{parts.netloc}"
+        if root not in self._robots:
+            parser = urllib.robotparser.RobotFileParser()
+            parser.set_url(root + "/robots.txt")
+            try:
+                parser.read()
+            except Exception:
+                parser = None
+            self._robots[root] = parser
+        parser = self._robots[root]
+        return bool(parser) and parser.can_fetch(self.user_agent, url)
+
     def fetch_public_url(self, url: str) -> Dict[str, str]:
-        """Fetches a public non-CAPTCHA URL with local disk caching and polite throttling."""
+        """Fetches a public non-CAPTCHA URL with robots.txt check, local caching and polite throttling."""
         cached = self._cache_path(url)
         if cached.exists():
             return json.loads(cached.read_text(encoding="utf-8"))
+
+        if not self.is_allowed_by_robots(url):
+            return {"url": url, "status": "BLOCKED_BY_ROBOTS_TXT", "content": ""}
 
         elapsed = time.time() - self._last_request_ts
         if elapsed < self.min_delay_sec:
