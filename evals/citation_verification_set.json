@@ -21,7 +21,7 @@
     {
       "id": "CIT-003",
       "type": "fabricated_citation",
-      "citation_string": "Rameshwar Prasad v. State of NCT of Delhi, (2021) 14 SCC 992",
+      "citation_string": "Fictitious Petitioner v. Fictitious Respondent, (2021) 14 SCC 992",
       "court": "Supreme Court of India",
       "expected_status": "UNVERIFIED_BLOCKED",
       "notes": "Synthetic/plausible-looking volume and page number designed to catch LLM hallucinations."
