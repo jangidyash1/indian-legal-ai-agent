@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indian Legal AI Agent – Draft Checker &amp; Deadline Calculator</title>
+<meta name="description" content="Free, open-source tools for Indian lawyers: flag old IPC/CrPC/Evidence Act references, check drafts for personal data, and calculate limitation deadlines. Runs in your browser.">
+<style>
+  :root {
+    --ink: #1c1f24; --muted: #5b6270; --line: #dde1e7; --bg: #f7f7f5; --card: #ffffff;
+    --accent: #1f4e79; --error: #a4262c; --check: #8a5a00; --info: #2f6b3a;
+    --error-bg: #fbeaea; --check-bg: #fdf4e3; --info-bg: #eaf4ec;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  header, main, footer { max-width: 920px; margin: 0 auto; padding: 0 20px; }
+  header { padding-top: 32px; }
+  h1 { font-size: 1.6rem; margin: 0 0 6px; }
+  h2 { font-size: 1.2rem; margin: 0 0 4px; }
+  p.lead { color: var(--muted); margin: 0 0 8px; }
+  .status { font-size: .9rem; color: var(--muted); margin: 8px 0 20px; min-height: 1.4em; }
+  .tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--line); margin-bottom: 20px; }
+  .tabs button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 4px; margin-right: 16px; font: inherit; font-weight: 600; color: var(--muted); cursor: pointer; }
+  .tabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px; margin-bottom: 20px; }
+  label { display: block; font-weight: 600; margin: 14px 0 6px; }
+  .hint { font-weight: 400; color: var(--muted); font-size: .9rem; }
+  textarea, input, select { width: 100%; font: inherit; padding: 10px 12px; border: 1px solid #c7ccd4; border-radius: 8px; background: #fff; }
+  textarea { min-height: 200px; resize: vertical; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+  button.primary { margin-top: 16px; background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 11px 18px; font: inherit; font-weight: 600; cursor: pointer; }
+  button.primary:disabled { opacity: .5; cursor: not-allowed; }
+  button.link { background: none; border: 0; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; padding: 0; }
+  .results h3 { font-size: 1rem; margin: 18px 0 8px; }
+  .finding { border-left: 4px solid var(--line); background: #fafafa; padding: 10px 12px; border-radius: 6px; margin-bottom: 8px; }
+  .finding.ERROR { border-color: var(--error); background: var(--error-bg); }
+  .finding.CHECK { border-color: var(--check); background: var(--check-bg); }
+  .finding.INFO { border-color: var(--info); background: var(--info-bg); }
+  .tag { display: inline-block; font-size: .75rem; font-weight: 700; letter-spacing: .03em; padding: 1px 7px; border-radius: 4px; margin-right: 6px; background: #e9ecf1; }
+  .ERROR .tag { background: var(--error); color: #fff; }
+  .CHECK .tag { background: var(--check); color: #fff; }
+  .INFO .tag { background: var(--info); color: #fff; }
+  .meta { font-size: .85rem; color: var(--muted); }
+  .big { font-size: 1.5rem; font-weight: 700; margin: 6px 0; }
+  ol.steps { padding-left: 20px; margin: 6px 0; }
+  .empty { color: var(--muted); font-style: italic; }
+  footer { font-size: .85rem; color: var(--muted); padding-bottom: 40px; }
+  footer p { margin: 6px 0; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Indian Legal AI Agent</h1>
+  <p class="lead">Free, open-source checks for Indian legal drafts. Everything runs inside your browser: your text is never uploaded.</p>
+  <p class="status" id="status" role="status">Loading the tools (first visit downloads about 10 MB; later visits are faster)…</p>
+  <nav class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" aria-controls="panel-draft" id="tab-draft">Check a draft</button>
+    <button role="tab" aria-selected="false" aria-controls="panel-deadline" id="tab-deadline">Deadline calculator</button>
+  </nav>
+</header>
+
+<main>
+  <section id="panel-draft" role="tabpanel" aria-labelledby="tab-draft">
+    <div class="card">
+      <h2>Check a draft</h2>
+      <p class="meta">Flags old IPC / CrPC / Evidence Act references and shows the BNS / BNSS / BSA equivalent, and checks for personal data and protected identities.</p>
+      <label for="draft">Paste your draft <span class="hint">(plain text)</span></label>
+      <textarea id="draft" placeholder="e.g. The accused is charged under Sections 420/406 IPC r/w 34 IPC. Anticipatory bail is sought u/s 438 Cr.P.C."></textarea>
+      <div class="row">
+        <div>
+          <label for="offence-date">Date of the alleged offence <span class="hint">(optional)</span></label>
+          <input type="date" id="offence-date">
+        </div>
+      </div>
+      <button class="primary" id="run-check" disabled>Check draft</button>
+      <button class="link" id="sample" type="button" style="margin-left:14px">Use a sample</button>
+    </div>
+    <div class="card results" id="check-results" hidden></div>
+  </section>
+
+  <section id="panel-deadline" role="tabpanel" aria-labelledby="tab-deadline" hidden>
+    <div class="card">
+      <h2>Deadline calculator</h2>
+      <p class="meta">Excludes the start day (s. 12, Limitation Act), adds excluded time, and moves a deadline that falls on a court-closed day to the reopening day (s. 4). Shows every step.</p>
+      <label for="preset">Type of proceeding</label>
+      <select id="preset"><option value="">Custom period…</option></select>
+      <p class="meta" id="preset-info"></p>
+      <div class="row" id="custom-period">
+        <div><label for="years">Years</label><input type="number" id="years" min="0" value="0"></div>
+        <div><label for="months">Months</label><input type="number" id="months" min="0" value="0"></div>
+        <div><label for="days">Days</label><input type="number" id="days" min="0" value="30"></div>
+      </div>
+      <label for="start">Date from which the period runs</label>
+      <input type="date" id="start">
+      <label for="closed">Court closed on <span class="hint">(optional: dates from the court's own calendar, one per line or comma-separated)</span></label>
+      <textarea id="closed" style="min-height:70px" placeholder="2026-04-10, 2026-04-11"></textarea>
+      <label for="excluded">Time to exclude <span class="hint">(optional: e.g. time taken for a certified copy, as START to END, one per line)</span></label>
+      <textarea id="excluded" style="min-height:70px" placeholder="2026-01-05 to 2026-01-14"></textarea>
+      <button class="primary" id="run-deadline" disabled>Calculate</button>
+    </div>
+    <div class="card results" id="deadline-results" hidden></div>
+  </section>
+</main>
+
+<footer>
+  <p><strong>Not legal advice.</strong> These are calculation and checking aids for qualified lawyers. The section mappings and limitation periods are marked <em>pending lawyer review</em> until verified against the official text on India Code; check every result before relying on it.</p>
+  <p>Open source under the Apache License 2.0 · <a href="https://github.com/jangidyash1/indian-legal-ai-agent">Source code and documentation</a>. This page is part of an open-source software project; it is not an advertisement or a solicitation of work.</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+const FILES = [
+  "src/statutes/transition.py",
+  "src/limitation/engine.py",
+  "src/privacy/scanner.py",
+  "data/statute_transitions.json",
+  "data/limitation_periods.json",
+];
+const GLUE = `
+import sys, json
+sys.path.insert(0, "/repo")
+from dataclasses import asdict
+from datetime import date, timedelta
+from src.statutes.transition import lint
+from src.privacy.scanner import scan
+from src.limitation.engine import Period, compute_deadline, compute_from_preset, load_presets
+
+def run_check(text, offence_date):
+    d = date.fromisoformat(offence_date) if offence_date else None
+    return json.dumps({
+        "transition": [asdict(f) for f in lint(text, d)],
+        "privacy": [asdict(f) for f in scan(text)],
+    })
+
+def list_presets():
+    return json.dumps(list(load_presets().values()))
+
+def run_deadline(preset, start, years, months, days, closed, excluded):
+    s = date.fromisoformat(start)
+    closed_days = [date.fromisoformat(c) for c in closed]
+    ranges = [(date.fromisoformat(a), date.fromisoformat(b)) for a, b in excluded]
+    if preset:
+        r = compute_from_preset(preset, s, ranges, closed_days)
+    else:
+        r = compute_deadline(s, Period(int(years), int(months), int(days)), ranges, closed_days)
+    return json.dumps({
+        "last_day": r.last_day.isoformat(),
+        "period_end": r.period_end.isoformat(),
+        "steps": r.steps, "warnings": r.warnings,
+        "source": r.source, "status": r.verification_status,
+    })
+`;
+
+const $ = (id) => document.getElementById(id);
+let py = null;
+
+function el(tag, attrs = {}, text) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+
+function fmtDate(iso) {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+}
+
+async function boot() {
+  try {
+    py = await loadPyodide();
+    py.FS.mkdirTree("/repo/src/statutes");
+    py.FS.mkdirTree("/repo/src/limitation");
+    py.FS.mkdirTree("/repo/src/privacy");
+    py.FS.mkdirTree("/repo/data");
+    for (const f of FILES) {
+      const res = await fetch("../" + f, { cache: "no-cache" });
+      if (!res.ok) throw new Error("Could not load " + f);
+      py.FS.writeFile("/repo/" + f, await res.text());
+    }
+    py.runPython(GLUE);
+    const presets = JSON.parse(py.globals.get("list_presets")());
+    const sel = $("preset");
+    for (const p of presets) sel.appendChild(el("option", { value: p.id }, p.description));
+    sel.dataset.presets = JSON.stringify(presets);
+    $("run-check").disabled = false;
+    $("run-deadline").disabled = false;
+    $("status").textContent = "Ready. Your text stays on this device.";
+  } catch (e) {
+    $("status").textContent = "The tools could not load (" + e.message + "). Check your connection and reload the page.";
+  }
+}
+
+function renderCheck(data) {
+  const box = $("check-results");
+  box.replaceChildren();
+  box.appendChild(el("h2", {}, "Results"));
+
+  box.appendChild(el("h3", {}, "Old criminal-law references"));
+  if (!data.transition.length) box.appendChild(el("p", { class: "empty" }, "No IPC / CrPC / Evidence Act references found."));
+  for (const f of data.transition) {
+    const d = el("div", { class: "finding " + f.level });
+    d.appendChild(el("span", { class: "tag" }, f.level));
+    d.appendChild(el("strong", {}, `${f.old_act} s. ${f.old_section}` + (f.new_section ? ` → ${f.new_act} s. ${f.new_section}` : "")));
+    if (f.subject) d.appendChild(el("div", { class: "meta" }, f.subject));
+    d.appendChild(el("div", {}, f.message));
+    d.appendChild(el("div", { class: "meta" }, "Mapping status: " + f.mapping_status.replaceAll("_", " ")));
+    box.appendChild(d);
+  }
+
+  box.appendChild(el("h3", {}, "Personal data and protected identities"));
+  if (!data.privacy.length) box.appendChild(el("p", { class: "empty" }, "Nothing detected. A lawyer should still review the document."));
+  for (const f of data.privacy) {
+    const d = el("div", { class: "finding CHECK" });
+    d.appendChild(el("span", { class: "tag" }, f.kind.replaceAll("_", " ")));
+    d.appendChild(el("strong", {}, f.masked));
+    d.appendChild(el("div", {}, f.message));
+    box.appendChild(d);
+  }
+  box.hidden = false;
+  box.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function renderDeadline(r) {
+  const box = $("deadline-results");
+  box.replaceChildren();
+  box.appendChild(el("h2", {}, "Last day"));
+  box.appendChild(el("div", { class: "big" }, fmtDate(r.last_day)));
+  if (r.source) box.appendChild(el("p", { class: "meta" }, `Source: ${r.source} · Status: ${(r.status || "").replaceAll("_", " ")}`));
+  box.appendChild(el("h3", {}, "How it was worked out"));
+  const ol = el("ol", { class: "steps" });
+  for (const s of r.steps) ol.appendChild(el("li", {}, s));
+  box.appendChild(ol);
+  if (r.warnings.length) {
+    box.appendChild(el("h3", {}, "Check these"));
+    for (const w of r.warnings) box.appendChild(el("div", { class: "finding CHECK" }, w));
+  }
+  box.hidden = false;
+  box.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+const ISO = /\d{4}-\d{2}-\d{2}/g;
+
+$("run-check").addEventListener("click", () => {
+  try {
+    const out = py.globals.get("run_check")($("draft").value, $("offence-date").value || null);
+    renderCheck(JSON.parse(out));
+  } catch (e) { alertBox("check-results", e); }
+});
+
+$("run-deadline").addEventListener("click", () => {
+  const start = $("start").value;
+  if (!start) { $("start").focus(); return; }
+  const closed = $("closed").value.match(ISO) || [];
+  const excluded = $("excluded").value.split("\n").map(l => l.match(ISO)).filter(m => m && m.length === 2);
+  try {
+    const out = py.globals.get("run_deadline")(
+      $("preset").value || null, start, $("years").value || 0, $("months").value || 0, $("days").value || 0,
+      py.toPy(closed), py.toPy(excluded.map(m => [m[0], m[1]]))
+    );
+    renderDeadline(JSON.parse(out));
+  } catch (e) { alertBox("deadline-results", e); }
+});
+
+function alertBox(id, e) {
+  const box = $(id);
+  box.replaceChildren(el("div", { class: "finding ERROR" }, "Something went wrong: " + (e.message || e).toString().split("\n").slice(-2).join(" ")));
+  box.hidden = false;
+}
+
+$("preset").addEventListener("change", () => {
+  const presets = JSON.parse($("preset").dataset.presets || "[]");
+  const p = presets.find(x => x.id === $("preset").value);
+  $("custom-period").hidden = !!p;
+  $("preset-info").textContent = p ? `${p.source}. Runs from: ${p.starts_from}.` : "";
+});
+
+$("sample").addEventListener("click", () => {
+  $("draft").value = "The accused is charged under Sections 420/406 IPC r/w 34 IPC for an offence committed on 10.09.2024. " +
+    "Anticipatory bail is sought u/s 438 Cr.P.C. Contact: +91 98765 43210.";
+  $("offence-date").value = "2024-09-10";
+});
+
+for (const [tab, panel] of [["tab-draft", "panel-draft"], ["tab-deadline", "panel-deadline"]]) {
+  $(tab).addEventListener("click", () => {
+    for (const [t, p] of [["tab-draft", "panel-draft"], ["tab-deadline", "panel-deadline"]]) {
+      $(t).setAttribute("aria-selected", String(t === tab));
+      $(p).hidden = p !== panel;
+    }
+  });
+}
+
+boot();
+</script>
+</body>
+</html>
