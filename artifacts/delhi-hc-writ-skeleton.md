@@ -13,7 +13,10 @@
 
 ---
 
-### Mandatory Filing Sequence (Delhi High Court Rules)
+### Indicative Filing Sequence (verify against current Delhi High Court Rules and practice directions)
+
+> The order of documents and formatting requirements below reflect common practice. Confirm them against the current Delhi High Court Rules, practice directions and the registry's e-filing requirements before filing.
+
 1. **Urgent Application** (if immediate listing/stay is sought)
 2. **Notice of Motion** (with proof of advance service on Standing Counsel)
 3. **Memo of Parties** (complete addresses, email IDs, and phone numbers)
@@ -26,7 +29,7 @@
    - *Averment of No Alternate Remedy:* Statement that no equally efficacious alternative remedy exists and no similar petition has been filed before any court.
    - *Prayer Clause:* Specific writs sought (*Certiorari* to quash impugned order, *Mandamus* directing action, and interim stay).
 6. **Supporting Affidavit** (duly attested/notarized with verification clause)
-7. **Stay Application under Section 151 CPC** (accompanied by supporting affidavit)
+7. **Interim / Stay Application** (commonly styled "under Section 151 CPC" in practice; check current registry practice) (accompanied by supporting affidavit)
 8. **Application for Exemption** (from filing certified/typed/dim annexures)
-9. **True Typed Copies of Annexures (`P-1` to `P-N`)** (1.5 line spacing, 4 cm left margin, legible font)
+9. **True Typed Copies of Annexures (`P-1` to `P-N`)** (formatting as per current Delhi High Court requirements on font, spacing and margins)
 10. **Vakalatnama** (duly signed, stamped with Delhi High Court Advocates' Welfare Stamp, and accepted)
