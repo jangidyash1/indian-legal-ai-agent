@@ -7,6 +7,7 @@ standard), so any MCP-compatible AI assistant can call them instead of guessing:
 - check_criminal_law_references: old IPC/CrPC/Evidence Act references -> BNS/BNSS/BSA
 - calculate_limitation / list_limitation_presets: limitation deadlines with every step shown
 - scan_for_personal_data: Aadhaar, PAN, phone, email and protected-identity warnings
+- build_list_of_dates_and_events: the List of Dates for a petition, from the facts
 - verify_case_citations: checks SCC/AIR/INSC citations against the local verified index
 
 Runs locally over stdio; nothing is sent anywhere by this server.
@@ -30,7 +31,7 @@ except ImportError:  # MCP Python SDK 1.x
 INSTRUCTIONS = (
     "Deterministic tools for Indian legal practice. Use them instead of answering from memory "
     "when a user asks which new criminal-law provision replaces an IPC/CrPC/Evidence Act section, "
-    "when a limitation period or filing deadline must be computed, before a draft containing "
+    "when a limitation period or filing deadline must be computed, when a List of Dates is needed, before a draft containing "
     "personal data is shared, or to check case citations. Always pass on the tool's warnings and "
     "verification status, and remind the user that a qualified lawyer must check the result."
 )
@@ -79,6 +80,15 @@ def scan_for_personal_data(text: str) -> dict:
     and warn where the law bars identifying a victim of a sexual offence or a child. Matches are
     returned masked."""
     return mcp_tools.scan_for_personal_data(text)
+
+
+@server.tool()
+def build_list_of_dates_and_events(text: str) -> dict:
+    """Build the 'List of Dates and Events' for an Indian petition or appeal from the facts of
+    a matter. Every date is taken from the text as written (DD.MM.YYYY, 20th May 2023,
+    September 12, 2023, 2024-01-10, 'August 2023'), sorted chronologically, with the paragraph
+    it came from. Ambiguous day/month order, two-digit years and month-only dates are flagged."""
+    return mcp_tools.build_list_of_dates_and_events(text)
 
 
 @server.tool()
