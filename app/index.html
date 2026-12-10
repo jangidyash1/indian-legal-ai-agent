@@ -27,6 +27,11 @@
   .hint { font-weight: 400; color: var(--muted); font-size: .9rem; }
   textarea, input, select { width: 100%; font: inherit; padding: 10px 12px; border: 1px solid #c7ccd4; border-radius: 8px; background: #fff; }
   textarea { min-height: 200px; resize: vertical; }
+  .form-grid textarea { min-height: 90px; }
+  .form-grid .check { display: flex; gap: 8px; align-items: center; margin-top: 14px; font-weight: 600; }
+  .form-grid .check input { width: auto; }
+  .preview { white-space: pre-wrap; font-family: "Times New Roman", serif; background: #fff; border: 1px solid var(--line); padding: 16px; border-radius: 8px; }
+  .totals td { padding: 4px 10px; } .totals td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
   .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
   button.primary { margin-top: 16px; background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 11px 18px; font: inherit; font-weight: 600; cursor: pointer; }
   button.primary:disabled { opacity: .5; cursor: not-allowed; }
@@ -68,6 +73,8 @@
     <button role="tab" aria-selected="false" aria-controls="panel-deadline" id="tab-deadline">Deadline calculator</button>
     <button role="tab" aria-selected="false" aria-controls="panel-filing" id="tab-filing">Filing check (PDF)</button>
     <button role="tab" aria-selected="false" aria-controls="panel-ws" id="tab-ws">SC filing workspace</button>
+    <button role="tab" aria-selected="false" aria-controls="panel-vk" id="tab-vk">Vakalatnama</button>
+    <button role="tab" aria-selected="false" aria-controls="panel-inv" id="tab-inv">Fee invoice</button>
   </nav>
 </header>
 
@@ -168,6 +175,32 @@
     </div>
     <div class="card results" id="ws-results" hidden></div>
   </section>
+  <section id="panel-vk" role="tabpanel" aria-labelledby="tab-vk" hidden>
+    <div class="card">
+      <h2>Vakalatnama</h2>
+      <p class="meta">Supreme Court (with memo of appearance by the Advocate-on-Record), Delhi High Court, or any other court or tribunal. Your own details (advocates, AOR code, address) are remembered in this browser only. The preview and checks update as you type.</p>
+      <div class="form-grid" id="vk-form"><p class="meta">Loading…</p></div>
+      <div class="actions">
+        <button class="primary" type="button" id="vk-download">Download vakalatnama (.docx)</button>
+        <button type="button" id="vk-clear">Clear this matter</button>
+      </div>
+      <p class="meta" id="vk-status"></p>
+    </div>
+    <div class="card results" id="vk-results" hidden></div>
+  </section>
+  <section id="panel-inv" role="tabpanel" aria-labelledby="tab-inv" hidden>
+    <div class="card">
+      <h2>Professional fee invoice</h2>
+      <p class="meta">Fees and out-of-pocket expenses kept apart, advance and TDS set off, amount in words in lakh and crore, and the GST note for legal services worked out from who the client is. Your letterhead, PAN and bank details are remembered in this browser only; the invoice number moves on by one each time you download.</p>
+      <div class="form-grid" id="inv-form"><p class="meta">Loading…</p></div>
+      <div class="actions">
+        <button class="primary" type="button" id="inv-download">Download invoice (.docx)</button>
+        <button type="button" id="inv-clear">Clear this matter</button>
+      </div>
+      <p class="meta" id="inv-status"></p>
+    </div>
+    <div class="card results" id="inv-results" hidden></div>
+  </section>
 </main>
 
 <footer>
@@ -267,6 +300,7 @@ async function boot() {
     $("run-dates").disabled = false;
     $("run-filing").disabled = false;
     $("run-ws").disabled = false;
+    window.__booted = true;
     $("status").textContent = "Ready. Your text stays on this device.";
   } catch (e) {
     $("status").textContent = "The tools could not load (" + e.message + "). Check your connection and reload the page.";
@@ -398,6 +432,156 @@ function renderFiling(data) {
   box.appendChild(ul);
   box.appendChild(el("p", { class: "meta" }, r.notice));
   box.hidden = false;
+}
+
+// ---------- Practice forms: vakalatnama and fee invoice ----------
+const PRACTICE_GLUE = `
+import json
+from src.practice import vakalatnama as vk, invoice as inv
+MODS = {"vk": vk, "inv": inv}
+def pr_fields(m):
+    return json.dumps(MODS[m].FIELDS, ensure_ascii=False)
+def pr_build(m, data):
+    return json.dumps(MODS[m].build(json.loads(data)), ensure_ascii=False)
+def pr_docx(m, data, path):
+    MODS[m].write_docx(json.loads(data), path)
+`;
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k) || "{}"); } catch (e) { return {}; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+};
+let practiceReady = null;
+function ensurePractice() {
+  if (!practiceReady) practiceReady = (async () => {
+    await py.loadPackage("micropip");
+    await py.pyimport("micropip").install("python-docx");
+    py.FS.mkdirTree("/repo/src/practice");
+    for (const f of ["src/practice/__init__.py", "src/practice/vakalatnama.py", "src/practice/invoice.py"]) {
+      const res = await fetch("../" + f, { cache: "no-cache" });
+      if (!res.ok) throw new Error("Could not load " + f);
+      py.FS.writeFile("/repo/" + f, await res.text());
+    }
+    py.runPython(PRACTICE_GLUE);
+  })();
+  return practiceReady;
+}
+const today = () => new Date().toLocaleDateString("en-GB").replace(/\//g, ".");
+const nextNumber = n => n ? n.replace(/(\d+)(?!.*\d)/, m => String(+m + 1).padStart(m.length, "0")) : "";
+const PRACTICE = {};
+function collect(k) {
+  const out = {};
+  for (const f of PRACTICE[k].fields) {
+    const x = $(`${k}-${f.key}`);
+    out[f.key] = f.kind === "check" ? (x.checked ? "yes" : "") : x.value.trim();
+  }
+  return out;
+}
+function saveDrafts(k) {
+  const data = collect(k), prof = store.get("lex_profile"), draft = {};
+  for (const f of PRACTICE[k].fields) (f.profile ? prof : draft)[f.key] = data[f.key];
+  store.set("lex_profile", prof); store.set("lex_draft_" + k, draft);
+}
+function renderPractice(k) {
+  const out = JSON.parse(py.globals.get("pr_build")(k, JSON.stringify(collect(k))));
+  const box = $(`${k}-results`);
+  box.replaceChildren();
+  const level = { DEFECT: "ERROR", CHECK: "CHECK", OK: "INFO" };
+  box.appendChild(el("h2", {}, "Checks"));
+  for (const c of out.checks) {
+    const d = el("div", { class: "finding " + level[c.result] });
+    d.appendChild(el("span", { class: "tag" }, c.result));
+    d.appendChild(el("strong", {}, c.title));
+    d.appendChild(el("div", {}, c.message));
+    box.appendChild(d);
+  }
+  box.appendChild(el("h2", {}, "Preview"));
+  if (k === "vk") {
+    box.appendChild(el("div", { class: "preview" }, [...out.title, "", ...out.body, "", ...out.sign, "", ...out.accept.filter(Boolean)].join("\n")));
+    if (out.memo.length) box.appendChild(el("div", { class: "preview" }, out.memo.join("\n")));
+  } else {
+    const t = el("table", { class: "totals" });
+    for (const [a, b] of [["Professional fees", out.fee_total], ["Out-of-pocket expenses", out.expense_total], ["Total", out.total],
+                          ["Less: advance", out.advance], ["Less: TDS", out.tds], ["Amount payable", out.due]]) {
+      const tr = el("tr"); tr.appendChild(el("td", {}, a)); tr.appendChild(el("td", {}, "₹ " + b)); t.appendChild(tr);
+    }
+    box.appendChild(t);
+    box.appendChild(el("p", {}, out.due_words));
+    box.appendChild(el("p", { class: "meta" }, out.gst_note));
+  }
+  box.appendChild(el("p", { class: "meta" }, out.notice));
+  box.hidden = false;
+}
+async function openPractice(k) {
+  if (PRACTICE[k] || PRACTICE[k + "_loading"]) return;
+  PRACTICE[k + "_loading"] = true;
+  try {
+    $(`${k}-status`).textContent = "Loading the form (first time only)…";
+    while (!window.__booted) await new Promise(r => setTimeout(r, 300));
+    await ensurePractice();
+    const fields = JSON.parse(py.globals.get("pr_fields")(k));
+    PRACTICE[k] = { fields };
+    const prof = store.get("lex_profile"), draft = store.get("lex_draft_" + k);
+    const defaults = k === "vk" ? { date: today() } : { invoice_date: today(), invoice_no: nextNumber(store.get("lex_last").inv) };
+    const form = $(`${k}-form`);
+    form.replaceChildren();
+    for (const f of fields) {
+      const id = `${k}-${f.key}`;
+      const value = (f.profile ? prof[f.key] : draft[f.key]) ?? defaults[f.key] ?? "";
+      let input;
+      if (f.kind === "check") {
+        const lab = el("label", { class: "check" });
+        input = el("input", { type: "checkbox", id });
+        input.checked = value === "yes";
+        lab.appendChild(input); lab.appendChild(document.createTextNode(f.label));
+        form.appendChild(lab);
+      } else {
+        form.appendChild(el("label", { for: id }, f.label + (f.profile ? " ·  saved for next time" : "")));
+        if (f.kind === "select") {
+          input = el("select", { id });
+          for (const [v, t] of Object.entries(f.options)) input.appendChild(el("option", { value: v }, t));
+          if (value) input.value = value;
+        } else {
+          input = el(f.kind === "textarea" ? "textarea" : "input", { id, placeholder: f.hint || "" });
+          input.value = value;
+        }
+        form.appendChild(input);
+      }
+      let timer;
+      input.addEventListener(f.kind === "check" || f.kind === "select" ? "change" : "input", () => {
+        clearTimeout(timer); timer = setTimeout(() => { saveDrafts(k); renderPractice(k); }, 300);
+      });
+    }
+    renderPractice(k);
+    $(`${k}-status`).textContent = "Nothing you type here is uploaded.";
+  } catch (e) {
+    $(`${k}-status`).textContent = "Could not load the form: " + (e.message || e);
+  } finally { PRACTICE[k + "_loading"] = false; }
+}
+for (const k of ["vk", "inv"]) {
+  $(`tab-${k}`).addEventListener("click", () => openPractice(k));
+  $(`${k}-download`).addEventListener("click", () => {
+    if (!PRACTICE[k]) return;
+    try {
+      const data = collect(k);
+      py.globals.get("pr_docx")(k, JSON.stringify(data), "/tmp/practice.docx");
+      const name = k === "vk" ? "Vakalatnama" : "Invoice_" + (data.invoice_no || "draft").replace(/[^A-Za-z0-9-]+/g, "-");
+      const a = el("a", { href: URL.createObjectURL(new Blob([py.FS.readFile("/tmp/practice.docx")], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" })), download: name + ".docx" });
+      document.body.appendChild(a); a.click(); a.remove();
+      if (k === "inv" && data.invoice_no) { const last = store.get("lex_last"); last.inv = data.invoice_no; store.set("lex_last", last); }
+      $(`${k}-status`).textContent = "Downloaded. Open it in Word and read it through before use.";
+    } catch (e) {
+      $(`${k}-status`).textContent = "Could not write the file: " + (e.message || e).toString().split("\n").slice(-2).join(" ");
+    }
+  });
+  $(`${k}-clear`).addEventListener("click", () => {
+    store.set("lex_draft_" + k, {});
+    for (const f of PRACTICE[k]?.fields || []) if (!f.profile) {
+      const x = $(`${k}-${f.key}`);
+      if (f.kind === "check") x.checked = false; else if (f.kind !== "select") x.value = "";
+    }
+    if (k === "vk") $("vk-date").value = today(); else { $("inv-invoice_date").value = today(); $("inv-invoice_no").value = nextNumber(store.get("lex_last").inv); }
+    if (PRACTICE[k]) renderPractice(k);
+  });
 }
 
 // ---------- SC filing workspace ----------
@@ -685,7 +869,7 @@ $("sample").addEventListener("click", () => {
   $("offence-date").value = "2024-09-10";
 });
 
-const TABS = [["tab-draft", "panel-draft"], ["tab-dates", "panel-dates"], ["tab-deadline", "panel-deadline"], ["tab-filing", "panel-filing"], ["tab-ws", "panel-ws"]];
+const TABS = [["tab-draft", "panel-draft"], ["tab-dates", "panel-dates"], ["tab-deadline", "panel-deadline"], ["tab-filing", "panel-filing"], ["tab-ws", "panel-ws"], ["tab-vk", "panel-vk"], ["tab-inv", "panel-inv"]];
 for (const [tab, panel] of TABS) {
   $(tab).addEventListener("click", () => {
     for (const [t, p] of TABS) {
