@@ -73,6 +73,13 @@ class TestMcpTools(unittest.TestCase):
             self.assertJsonable(rep)
             self.assertEqual({f["rule_id"]: f["result"] for f in rep["findings"]}["PRAYER_BOOKMARK"], "OK")
 
+    def test_sc_filing(self):
+        from tests.test_workspace import DRAFT
+        out = mcp_tools.prepare_sc_filing(DRAFT, "aor: A. Advocate")
+        self.assertJsonable(out)
+        self.assertEqual(out["details"]["aor"], "A. Advocate")
+        self.assertIn("OFFICE REPORT ON LIMITATION", out["office_report"])
+
     def test_citations(self):
         out = mcp_tools.verify_case_citations("(1978) 1 SCC 248 and (2017) 10 SCC 1")
         self.assertJsonable(out)
