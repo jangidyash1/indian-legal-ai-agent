@@ -67,6 +67,7 @@
     <button role="tab" aria-selected="false" aria-controls="panel-dates" id="tab-dates">List of Dates</button>
     <button role="tab" aria-selected="false" aria-controls="panel-deadline" id="tab-deadline">Deadline calculator</button>
     <button role="tab" aria-selected="false" aria-controls="panel-filing" id="tab-filing">Filing check (PDF)</button>
+    <button role="tab" aria-selected="false" aria-controls="panel-ws" id="tab-ws">SC filing workspace</button>
   </nav>
 </header>
 
@@ -144,6 +145,28 @@
       </div>
       <p class="meta" id="bookmark-status"></p>
     </div>
+  </section>
+  <section id="panel-ws" role="tabpanel" aria-labelledby="tab-ws" hidden>
+    <div class="card">
+      <h2>Supreme Court filing workspace (pilot)</h2>
+      <p class="meta">Add your draft (.docx, or paste the text). The matter details are read from it; correct them, then download the Office Report on Limitation, Proforma for First Listing, cover page and Index as one Word file. The draft is read inside your browser and never uploaded. Limitation and cross-checks (annexure sequence, List of Dates against the petition, delay against the condonation application, certified copy) are worked out from the details.</p>
+      <label for="ws-file">Draft (.docx or .txt)</label>
+      <input type="file" id="ws-file" accept=".docx,.txt,text/plain">
+      <label for="ws-text">…or paste the draft</label>
+      <textarea id="ws-text" placeholder="Synopsis and List of Dates, the petition and the applications"></textarea>
+      <button class="primary" id="run-ws" disabled>Read matter details</button>
+      <p class="meta" id="ws-status"></p>
+    </div>
+    <div class="card" id="ws-card" hidden>
+      <h2>Matter details</h2>
+      <p class="meta">One line each: <code>key: value</code>. Dates as dd.mm.yyyy. Proceedings: SLP(C), SLP(Crl), SLP(C)-cert, SLP(Crl)-cert, Review, WP(C), WP(Crl), TP(C), TP(Crl). Add or remove <code>annexure P-n:</code> and <code>application:</code> lines as needed.</p>
+      <textarea id="ws-spec" style="min-height:320px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem"></textarea>
+      <div class="actions">
+        <button type="button" id="ws-recheck">Check again</button>
+        <button class="primary" type="button" id="ws-download">Download filing set (.docx)</button>
+      </div>
+    </div>
+    <div class="card results" id="ws-results" hidden></div>
   </section>
 </main>
 
@@ -243,6 +266,7 @@ async function boot() {
     $("run-deadline").disabled = false;
     $("run-dates").disabled = false;
     $("run-filing").disabled = false;
+    $("run-ws").disabled = false;
     $("status").textContent = "Ready. Your text stays on this device.";
   } catch (e) {
     $("status").textContent = "The tools could not load (" + e.message + "). Check your connection and reload the page.";
@@ -375,6 +399,93 @@ function renderFiling(data) {
   box.appendChild(el("p", { class: "meta" }, r.notice));
   box.hidden = false;
 }
+
+// ---------- SC filing workspace ----------
+const WS_GLUE = `
+import json
+from src.filing import workspace as w
+_ws_base = None
+def ws_extract(text):
+    global _ws_base
+    _ws_base = w.extract(text)
+    return w.to_spec(_ws_base)
+def ws_build(spec):
+    ws = w.from_spec(spec, _ws_base)
+    return json.dumps(w.build(ws), ensure_ascii=False)
+def ws_docx(spec, path):
+    w.write_docx(w.from_spec(spec, _ws_base), path)
+def ws_docx_text(path):
+    return w.text_from_docx(path)
+`;
+let wsReady = false;
+async function ensureWs() {
+  if (wsReady) return;
+  $("ws-status").textContent = "Loading the Word tools (first time only)…";
+  await py.loadPackage("micropip");
+  await py.pyimport("micropip").install("python-docx");
+  py.FS.mkdirTree("/repo/src/filing");
+  for (const f of ["src/filing/__init__.py", "src/filing/workspace.py"]) {
+    const res = await fetch("../" + f, { cache: "no-cache" });
+    if (!res.ok) throw new Error("Could not load " + f);
+    py.FS.writeFile("/repo/" + f, await res.text());
+  }
+  py.runPython(WS_GLUE);
+  wsReady = true;
+}
+function renderWs(out) {
+  const box = $("ws-results");
+  box.replaceChildren();
+  box.appendChild(el("h2", {}, "Limitation"));
+  box.appendChild(el("div", { class: "finding " + (out.limitation.status === "delay" ? "ERROR" : "INFO") }, out.limitation.message));
+  if (out.limitation.basis) box.appendChild(el("p", { class: "meta" }, "Basis: " + out.limitation.basis + " · pending lawyer review"));
+  box.appendChild(el("h2", {}, "Cross-checks"));
+  const level = { DEFECT: "ERROR", CHECK: "CHECK", OK: "INFO" };
+  for (const c of out.checks) {
+    const d = el("div", { class: "finding " + level[c.result] });
+    d.appendChild(el("span", { class: "tag" }, c.result));
+    d.appendChild(el("strong", {}, c.title));
+    d.appendChild(el("div", {}, c.message));
+    box.appendChild(d);
+  }
+  box.appendChild(el("h2", {}, "Index (preview)"));
+  const ol = el("ol");
+  for (const [part, which] of out.index) ol.appendChild(el("li", {}, `${part} (Part ${which})`));
+  box.appendChild(ol);
+  box.appendChild(el("p", { class: "meta" }, out.notice));
+  box.hidden = false;
+}
+function wsCheck() { renderWs(JSON.parse(py.globals.get("ws_build")($("ws-spec").value))); }
+$("run-ws").addEventListener("click", async () => {
+  $("run-ws").disabled = true;
+  try {
+    await ensureWs();
+    let text = $("ws-text").value;
+    const file = $("ws-file").files[0];
+    if (file && /\.docx$/i.test(file.name)) {
+      py.FS.writeFile("/tmp/draft.docx", new Uint8Array(await file.arrayBuffer()));
+      text = py.globals.get("ws_docx_text")("/tmp/draft.docx");
+    } else if (file) text = await file.text();
+    if (!text.trim()) { $("ws-status").textContent = "Add a draft first."; return; }
+    $("ws-spec").value = py.globals.get("ws_extract")(text);
+    $("ws-card").hidden = false;
+    wsCheck();
+    $("ws-status").textContent = "Details read from the draft. Check every line; nothing was uploaded.";
+  } catch (e) {
+    $("ws-status").textContent = "Could not read the draft: " + (e.message || e).toString().split("\n").slice(-2).join(" ");
+  } finally { $("run-ws").disabled = false; }
+});
+$("ws-recheck").addEventListener("click", wsCheck);
+$("ws-download").addEventListener("click", () => {
+  try {
+    wsCheck();
+    py.globals.get("ws_docx")($("ws-spec").value, "/tmp/filing_set.docx");
+    const bytes = py.FS.readFile("/tmp/filing_set.docx");
+    const a = el("a", { href: URL.createObjectURL(new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" })), download: "SC_filing_set.docx" });
+    document.body.appendChild(a); a.click(); a.remove();
+  } catch (e) {
+    $("ws-status").textContent = "Could not write the file: " + (e.message || e).toString().split("\n").slice(-2).join(" ");
+  }
+});
 
 // ---------- OCR in the browser (pdf.js + tesseract.js + pdf-lib, loaded from jsDelivr) ----------
 const CDN = "https://cdn.jsdelivr.net/npm/";
@@ -574,7 +685,7 @@ $("sample").addEventListener("click", () => {
   $("offence-date").value = "2024-09-10";
 });
 
-const TABS = [["tab-draft", "panel-draft"], ["tab-dates", "panel-dates"], ["tab-deadline", "panel-deadline"], ["tab-filing", "panel-filing"]];
+const TABS = [["tab-draft", "panel-draft"], ["tab-dates", "panel-dates"], ["tab-deadline", "panel-deadline"], ["tab-filing", "panel-filing"], ["tab-ws", "panel-ws"]];
 for (const [tab, panel] of TABS) {
   $(tab).addEventListener("click", () => {
     for (const [t, p] of TABS) {
