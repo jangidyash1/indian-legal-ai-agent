@@ -466,7 +466,7 @@ function ensurePractice() {
   return practiceReady;
 }
 const today = () => new Date().toLocaleDateString("en-GB").replace(/\//g, ".");
-const nextNumber = n => n ? n.replace(/(\d+)(?!.*\d)/, m => String(+m + 1).padStart(m.length, "0")) : "";
+const nextNumber = n => n ? n.replace(/(\d+)(?!.*\d)/, m => String(+m + 1).padStart(m.length, "0")) : (d => { const y = d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1; return `INV/${y}-${String(y + 1).slice(2)}/001`; })(new Date());
 const PRACTICE = {};
 function collect(k) {
   const out = {};
