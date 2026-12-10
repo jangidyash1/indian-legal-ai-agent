@@ -20,6 +20,6 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install PDF libraries for the filing tests
-        run: pip install pypdf reportlab
+        run: pip install pypdf reportlab python-docx
       - name: Run tests
         run: python -m unittest discover -v tests
