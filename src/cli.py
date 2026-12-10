@@ -110,6 +110,24 @@ def cmd_defects(args):
     print(format_report(check_pdf(args.pdf, args.court)))
 
 
+def cmd_workspace(args):
+    from src.filing import workspace as w
+    text = w.text_from_docx(args.draft) if args.draft.lower().endswith(".docx") else open(args.draft, encoding="utf-8").read()
+    ws = w.extract(text)
+    if args.details:
+        ws = w.apply_spec(ws, open(args.details, encoding="utf-8").read())
+    elif args.save_details:
+        open(args.save_details, "w", encoding="utf-8").write(w.to_spec(ws) + "\n")
+        print(f"Details written to {args.save_details}. Correct them, then run again with --details.")
+    out = w.build(ws)
+    for c in out["checks"]:
+        print(f"[{c['result']}] {c['title']}: {c['message']}")
+    print("Limitation:", out["limitation"]["message"])
+    if args.out:
+        w.write_docx(ws, args.out)
+        print(f"Filing set written to {args.out} (Office Report, Proforma, cover page, Index). Drafts: settle before filing.")
+
+
 def cmd_prepare(args):
     from pypdf import PdfReader
     from src.filing.bookmarks import suggest_bookmarks, write_bookmarks
@@ -197,6 +215,13 @@ def main() -> None:
     p.add_argument("--pdf", required=True)
     p.add_argument("--court", default="DHC", choices=["DHC", "SCI"])
     p.set_defaults(func=cmd_defects)
+
+    p = sub.add_parser("workspace", help="SC filing workspace: index, office report, cover page, proforma from a draft (pilot)")
+    p.add_argument("draft", help=".docx or .txt draft")
+    p.add_argument("--details", help="corrected 'key: value' details file")
+    p.add_argument("--save-details", help="write the extracted details here for correction")
+    p.add_argument("--out", help="write the filing set as .docx")
+    p.set_defaults(func=cmd_workspace)
 
     p = sub.add_parser("prepare", help="OCR, bookmark and defect-check a paperbook in one step")
     p.add_argument("--pdf", required=True)

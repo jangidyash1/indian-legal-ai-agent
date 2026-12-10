@@ -128,6 +128,19 @@ def bookmark_paperbook(pdf_path: str, output_path: str, titles: Optional[str] = 
             "note": "A new file was written; the original is unchanged. Click-test every bookmark before filing."}
 
 
+def prepare_sc_filing(draft_text: str, details: Optional[str] = None, output_path: Optional[str] = None) -> dict:
+    from src.filing import workspace as w
+    ws = w.extract(draft_text)
+    if details:
+        ws = w.apply_spec(ws, details)
+    out = w.build(ws)
+    out["details_spec"] = w.to_spec(ws)
+    if output_path:
+        w.write_docx(ws, output_path)
+        out["output_path"] = output_path
+    return out
+
+
 def verify_case_citations(text: str) -> dict:
     results = verify_citations_against_dataset(text)
     return {

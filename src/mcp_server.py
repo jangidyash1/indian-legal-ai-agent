@@ -117,6 +117,16 @@ def bookmark_paperbook(pdf_path: str, output_path: str, titles: Optional[str] = 
 
 
 @server.tool()
+def prepare_sc_filing(draft_text: str, details: Optional[str] = None, output_path: Optional[str] = None) -> dict:
+    """Supreme Court filing workspace (pilot). From the draft text, extract matter details and
+    draft the Index, Office Report on Limitation, cover page and listing proforma, with
+    cross-checks (annexure sequence, List of Dates vs petition, limitation vs condonation
+    application, certified copy). details: optional 'key: value' lines overriding the
+    extracted ones (see details_spec in the result). output_path: write the set as .docx."""
+    return mcp_tools.prepare_sc_filing(draft_text, details, output_path)
+
+
+@server.tool()
 def verify_case_citations(text: str) -> dict:
     """Extract SCC, AIR and Supreme Court neutral (INSC) citations from text and check each
     against the local verified index. Anything not found is flagged for manual verification."""
