@@ -352,7 +352,11 @@ function renderFiling(data) {
   if (data.no_text.length) {
     box.appendChild(el("div", { class: "finding ERROR" },
       `OCR needed on ${data.no_text.length} page(s): ${data.no_text.slice(0, 20).join(", ")}${data.no_text.length > 20 ? "…" : ""}. ` +
-      "Make the PDF searchable before filing (see 'How to OCR' in the project's docs), then check again."));
+      "Make the PDF searchable before filing, then check again."));
+    const b = el("button", { class: "primary", type: "button" }, `Make ${data.no_text.length} page(s) searchable (OCR in your browser)`);
+    b.addEventListener("click", () => runOcr(data.no_text, b));
+    box.appendChild(b);
+    box.appendChild(el("p", { class: "meta", id: "ocr-status" }, "English OCR runs on this computer; nothing is uploaded. For Hindi or very poor scans use the command-line tool (OCRmyPDF)."));
   }
   const order = { DEFECT: 0, CHECK: 1, OK: 2 };
   const level = { DEFECT: "ERROR", CHECK: "CHECK", OK: "INFO" };
@@ -371,6 +375,73 @@ function renderFiling(data) {
   box.appendChild(el("p", { class: "meta" }, r.notice));
   box.hidden = false;
 }
+
+// ---------- OCR in the browser (pdf.js + tesseract.js + pdf-lib, loaded from jsDelivr) ----------
+const CDN = "https://cdn.jsdelivr.net/npm/";
+const loadScript = src => new Promise((ok, bad) => { const t = document.createElement("script"); t.src = src; t.onload = ok; t.onerror = () => bad(new Error("Could not load " + src)); document.head.appendChild(t); });
+let ocrLibs = null;
+async function ensureOcr() {
+  if (ocrLibs) return ocrLibs;
+  const pdfjs = await import(CDN + "pdfjs-dist@4.4.168/build/pdf.min.mjs");
+  pdfjs.GlobalWorkerOptions.workerPort = new Worker(URL.createObjectURL(new Blob([`import "${CDN}pdfjs-dist@4.4.168/build/pdf.worker.min.mjs";`], { type: "text/javascript" })), { type: "module" });
+  await loadScript(CDN + "pdf-lib@1.17.1/dist/pdf-lib.min.js");
+  await loadScript(CDN + "tesseract.js@5.1.1/dist/tesseract.min.js");
+  ocrLibs = { pdfjs };
+  return ocrLibs;
+}
+function ocrWords(data) {
+  if (data.words && data.words.length) return data.words;
+  const out = [];
+  for (const b of data.blocks || []) for (const p of b.paragraphs || []) for (const l of p.lines || []) for (const w of l.words || []) out.push(w);
+  return out;
+}
+let currentPdf = null;  // bytes of the working copy (after OCR), else null
+async function runOcr(pages, button) {
+  const status = $("ocr-status");
+  button.disabled = true;
+  try {
+    status.textContent = "Loading OCR tools (first time only, about 15 MB)…";
+    const { pdfjs } = await ensureOcr();
+    const bytes = currentPdf || new Uint8Array(await $("pdf-file").files[0].arrayBuffer());
+    const doc = await pdfjs.getDocument({ data: bytes.slice() }).promise;
+    const out = await PDFLib.PDFDocument.load(bytes);
+    const font = await out.embedFont(PDFLib.StandardFonts.Helvetica);
+    const worker = await Tesseract.createWorker("eng");
+    let done = 0;
+    for (const n of pages) {
+      status.textContent = `OCR: page ${n} (${++done} of ${pages.length})…`;
+      const page = await doc.getPage(n);
+      const vp = page.getViewport({ scale: 300 / 72 });
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.ceil(vp.width); canvas.height = Math.ceil(vp.height);
+      await page.render({ canvasContext: canvas.getContext("2d"), viewport: vp }).promise;
+      const { data } = await worker.recognize(canvas, {}, { blocks: true });
+      const target = out.getPage(n - 1);
+      const { width, height } = target.getSize();
+      const sx = width / canvas.width, sy = height / canvas.height;
+      for (const w of ocrWords(data)) {
+        const text = (w.text || "").replace(/[^\x20-\x7E -ÿ]/g, "").trim();
+        if (!text) continue;
+        const b = w.bbox, size = Math.max(4, (b.y1 - b.y0) * sy * 0.85);
+        target.drawText(text, { x: b.x0 * sx, y: height - b.y1 * sy, size, font, opacity: 0 });
+      }
+    }
+    await worker.terminate();
+    currentPdf = await out.save();
+    py.FS.writeFile("/tmp/input.pdf", currentPdf);
+    const result = JSON.parse(py.globals.get("filing_analyse")("/tmp/input.pdf", $("court").value));
+    renderFiling(result);
+    $("bookmark-spec").value = result.spec;
+    const name = ($("pdf-file").files[0]?.name || "paperbook.pdf").replace(/\.pdf$/i, "");
+    const a = el("a", { href: URL.createObjectURL(new Blob([currentPdf], { type: "application/pdf" })), download: name + "_searchable.pdf" }, "Download the searchable PDF");
+    $("filing-results").prepend(el("p", {}, `OCR added to ${pages.length} page(s). `), a);
+    $("filing-status").textContent = "OCR done. The checks and bookmarks below are from the searchable copy.";
+  } catch (e) {
+    status.textContent = "OCR failed: " + (e.message || e) + ". Use the command-line tool instead (docs/FILING.md).";
+    button.disabled = false;
+  }
+}
+$("pdf-file").addEventListener("change", () => { currentPdf = null; });
 
 $("run-filing").addEventListener("click", async () => {
   const file = $("pdf-file").files[0];
