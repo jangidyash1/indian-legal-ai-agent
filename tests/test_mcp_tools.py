@@ -80,6 +80,13 @@ class TestMcpTools(unittest.TestCase):
         self.assertEqual(out["details"]["aor"], "A. Advocate")
         self.assertIn("OFFICE REPORT ON LIMITATION", out["office_report"])
 
+    def test_vakalatnama_and_invoice(self):
+        from tests.test_practice import INV, VK
+        self.assertJsonable(mcp_tools.draft_vakalatnama(VK))
+        out = mcp_tools.make_fee_invoice(INV)
+        self.assertJsonable(out)
+        self.assertEqual(out["due"], "49,000.00")
+
     def test_citations(self):
         out = mcp_tools.verify_case_citations("(1978) 1 SCC 248 and (2017) 10 SCC 1")
         self.assertJsonable(out)
