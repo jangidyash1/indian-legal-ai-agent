@@ -9,7 +9,7 @@ Most e-filing defects are mechanical: a scanned page without searchable text, bo
 Open the [web app](https://jangidyash1.github.io/indian-legal-ai-agent/app/), go to **Filing check (PDF)**, choose the final paperbook and the court, and press **Check paperbook**. The PDF is read inside your browser and is never uploaded. You get:
 
 1. **A defect report**: DEFECT (very likely to be objected to), CHECK (needs a look) or OK for each rule, with the pages concerned.
-2. **Pages that need OCR.**
+2. **Pages that need OCR**, with a button to **make them searchable in your browser** (English OCR; nothing is uploaded). It uses three open-source libraries loaded from jsDelivr: pdf.js (Apache-2.0), Tesseract.js (Apache-2.0) and pdf-lib (MIT). For Hindi pages or poor scans, use the command-line route below.
 3. **Draft bookmarks** that you can edit (one line per document: `Title | first page`), then **Download bookmarked PDF**. The downloaded copy is checked again automatically.
 
 ## On your computer (includes OCR)
