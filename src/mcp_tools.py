@@ -141,6 +141,24 @@ def prepare_sc_filing(draft_text: str, details: Optional[str] = None, output_pat
     return out
 
 
+def draft_vakalatnama(details: dict, output_path: Optional[str] = None) -> dict:
+    from src.practice import vakalatnama as vk
+    out = vk.build(details)
+    if output_path:
+        vk.write_docx(details, output_path)
+        out["output_path"] = output_path
+    return out
+
+
+def make_fee_invoice(details: dict, output_path: Optional[str] = None) -> dict:
+    from src.practice import invoice as inv
+    out = inv.build(details)
+    if output_path:
+        inv.write_docx(details, output_path)
+        out["output_path"] = output_path
+    return out
+
+
 def verify_case_citations(text: str) -> dict:
     results = verify_citations_against_dataset(text)
     return {

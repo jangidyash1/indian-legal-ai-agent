@@ -127,6 +127,27 @@ def prepare_sc_filing(draft_text: str, details: Optional[str] = None, output_pat
 
 
 @server.tool()
+def draft_vakalatnama(details: dict, output_path: Optional[str] = None) -> dict:
+    """Draft a vakalatnama (court: SCI with memo of appearance, DHC, or OTHER with court_name).
+    details keys: court, court_name, case_no, petitioner, respondent, role, clients (one per
+    line), advocates ('Name | Enrolment No.' per line), aor_code, address, contact,
+    compromise ('yes' to authorise), money ('yes' to authorise), place, date. Returns the
+    text and checks; output_path writes a .docx."""
+    return mcp_tools.draft_vakalatnama(details, output_path)
+
+
+@server.tool()
+def make_fee_invoice(details: dict, output_path: Optional[str] = None) -> dict:
+    """Professional fee invoice for an advocate: fees ('date | work | amount' lines) and
+    expenses ('description | amount' lines) kept apart, advance and TDS set off, amount in
+    words (Indian numbering), and the GST note for legal services (reverse charge for
+    business clients, exempt otherwise). Other keys: adv_name, adv_address, adv_contact,
+    adv_pan, adv_gstin, bank, invoice_no, invoice_date, client_name, client_address,
+    client_type ('business' or 'other'), client_gstin, matter, advance, tds, terms."""
+    return mcp_tools.make_fee_invoice(details, output_path)
+
+
+@server.tool()
 def verify_case_citations(text: str) -> dict:
     """Extract SCC, AIR and Supreme Court neutral (INSC) citations from text and check each
     against the local verified index. Anything not found is flagged for manual verification."""
