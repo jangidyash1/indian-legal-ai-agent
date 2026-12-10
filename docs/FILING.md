@@ -73,4 +73,15 @@ Every report also prints a **manual checklist** for the court: things the tool c
 - Registries change their requirements. Check the court's current practice directions.
 - A clean report is not a guarantee that the registry will raise no defect.
 
+## Supreme Court filing workspace (pilot)
+
+In the web app's **SC filing workspace** tab (or `python -m src.cli workspace draft.docx --save-details details.txt`, then `--details details.txt --out set.docx`):
+
+1. Add the draft. The proceeding, parties, impugned order (date, court, case number), annexures with their descriptions, and applications are read from it.
+2. Correct the details (one `key: value` line each).
+3. Read the cross-checks: blanks, annexures out of sequence or described as "Colly", annexures in the List of Dates but not the petition (or the reverse), delay without a condonation application (or the reverse), and no certified copy without an exemption application.
+4. Download one Word file with the Office Report on Limitation, the Proforma for First Listing, the cover page and the Index (Part I / Part II). Page numbers are left blank for you to fill in after paginating.
+
+Limitation: 90 days for an SLP (60 days after refusal of a certificate), 30 days for a review, none for writ and transfer petitions, from the impugned order, with time spent obtaining the certified copy excluded (s. 12(2), Limitation Act). Holidays are not applied: if the Court is closed on the last day, check its calendar. The layouts are written from the Supreme Court Rules, 2013 and the Court's published forms; compare them with the current forms before filing.
+
 Help wanted: share (anonymised) defect memos from other High Courts and tribunals so the rule set can grow. See [CONTRIBUTING.md](../CONTRIBUTING.md).
